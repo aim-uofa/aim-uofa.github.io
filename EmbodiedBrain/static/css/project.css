@@ -10,6 +10,13 @@ body {
   color: var(--ink);
 }
 
+:where(main, .footer) :is(p, figcaption, caption, dd, li):not(:where(
+  .subtitle, .results-legend, .replay-card-meta, .eqa-memory-case-meta, .study-source, [data-g1-stage]
+)) {
+  text-align: justify;
+  hyphens: auto;
+}
+
 .publication-header {
   position: relative;
   isolation: isolate;
@@ -263,7 +270,6 @@ body {
   font-size: 0.88rem;
   line-height: 1.45;
   margin-top: 0.56rem;
-  text-align: center;
 }
 
 .study-row {
@@ -298,7 +304,6 @@ body {
 .results-intro {
   margin: 0 auto 1rem;
   max-width: 44rem;
-  text-align: center;
   line-height: 1.58;
 }
 
@@ -341,8 +346,13 @@ body {
 
 .table-container.result-table-wrap {
   max-width: 100%;
+  container-type: inline-size;
   margin-bottom: 0.45rem;
   overflow-x: auto;
+}
+
+.result-table-wrap > .result-table > caption {
+  max-inline-size: 100cqi;
 }
 
 .result-table-wrap:focus-visible {
@@ -396,7 +406,6 @@ body {
 .table caption,
 .design-table-caption {
   caption-side: top;
-  text-align: left;
   font-weight: 600;
   color: var(--muted);
   padding: 0.48rem 0.65rem;

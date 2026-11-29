@@ -34,10 +34,6 @@
   aspect-ratio: 4 / 3;
 }
 
-.result-demo-example figcaption {
-  text-align: left;
-}
-
 .eqa-memory-case {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr);
