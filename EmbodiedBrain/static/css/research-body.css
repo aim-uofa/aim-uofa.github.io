@@ -1,16 +1,13 @@
 .results-shell {
-  width: min(100%, 77rem);
+  max-width: 80rem;
   margin-inline: auto;
+  padding-block: clamp(3rem, 6vw, 5rem);
 }
 
 .result-table caption,
 .design-table-caption {
   font-weight: 400;
   line-height: 1.52;
-}
-
-#main-results {
-  padding-block: clamp(3rem, 6vw, 5rem);
 }
 
 .results-layout {

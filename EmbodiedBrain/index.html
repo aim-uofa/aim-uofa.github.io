@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="static/css/bulma.min.css">
   <link rel="stylesheet" href="static/css/index.css">
   <link rel="stylesheet" href="static/css/project.css?v=prose-align">
-  <link rel="stylesheet" href="static/css/research-body.css">
+  <link rel="stylesheet" href="static/css/research-body.css?v=main-results-header">
   <link rel="stylesheet" href="static/css/method-workspace.css?v=prose-align">
   <link rel="stylesheet" href="static/css/result-demos.css?v=prose-align">
   <script defer src="static/js/replay-gallery.js"></script>
@@ -271,9 +271,13 @@
       </div>
     </section>
 
-    <section class="section" id="main-results" aria-labelledby="main-results-title">
-      <div class="results-shell">
-        <h2 class="title is-3 has-text-centered" id="main-results-title">Main Results</h2>
+    <section id="main-results" aria-labelledby="main-results-title">
+      <header class="study-transition">
+        <div class="study-inner">
+          <h2 class="title mb-0" id="main-results-title">Main Results</h2>
+        </div>
+      </header>
+      <div class="section results-shell">
         <p class="results-intro">We compare EmbodiedBrain with published methods across five embodied task families. EmbodiedEval reports navigation, question answering, and interaction under a shared evaluation.</p>
         <nav class="replay-family-nav results-replay-nav" id="replays" aria-label="Task demos">
           <a href="#replay-vln">Vision-and-language navigation</a>
