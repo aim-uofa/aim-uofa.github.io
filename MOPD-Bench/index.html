@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MOPD-Bench: Benchmarking Multi-Teacher On-Policy Distillation for Practical Capability Consolidation</title>
+  <meta name="description" content="MOPD-Bench benchmarks 10 representative multi-teacher on-policy distillation (MOPD) methods across 6 domains, 3 Qwen3.5 model sizes, 14 evaluation benchmarks, and 450 checkpoint evaluations (12,915.4 TPU-hours).">
+  <meta name="author" content="Linhao Zhong, Huanyi Zheng, Liyang Li, Xuehao Wang, Duochao Shi, Haokai Zhang, Jiuhe Shu, Xiaoman Li, Hao Chen, Jingdong Chen, Chunhua Shen">
+  <meta name="keywords" content="MOPD-Bench, multi-teacher on-policy distillation, MOPD, on-policy distillation, OPD, capability consolidation, LLM post-training, language agents, GRPO, Qwen3.5">
+  <meta name="theme-color" content="#43389b">
+  <link rel="canonical" href="https://aim-uofa.github.io/MOPD-Bench/">
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AIM · Zhejiang University &amp; Ant Group">
+  <meta property="og:title" content="Benchmarking Multi-Teacher On-Policy Distillation for Practical Capability Consolidation">
+  <meta property="og:description" content="A controlled study consolidating 6 specialist GRPO teachers into 1 student across 10 methods, 3 Qwen3.5 scales, 14 benchmarks, and 450 checkpoint evaluations (12,915.4 TPU-hours).">
+  <meta property="og:url" content="https://aim-uofa.github.io/MOPD-Bench/">
+  <meta property="og:image" content="https://aim-uofa.github.io/MOPD-Bench/static/images/overview.png">
+  <meta property="og:image:width" content="6053">
+  <meta property="og:image:height" content="2031">
+  <meta property="og:image:alt" content="Motivation and overview of MOPD-Bench: consolidating six domain-specialized GRPO teachers into one student across 10 methods, 3 model sizes, and 14 benchmarks.">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MOPD-Bench: Multi-Teacher On-Policy Distillation Benchmark">
+  <meta name="twitter:description" content="10 methods · 6 domains · 14 benchmarks · 3 model scales · 450 checkpoint evaluations · 12,915.4 recorded TPU-hours.">
+  <meta name="twitter:image" content="https://aim-uofa.github.io/MOPD-Bench/static/images/overview.png">
+
+  <!-- Google Scholar Metadata -->
+  <meta name="citation_title" content="Benchmarking Multi-Teacher On-Policy Distillation for Practical Capability Consolidation">
+  <meta name="citation_author" content="Zhong, Linhao">
+  <meta name="citation_author" content="Zheng, Huanyi">
+  <meta name="citation_author" content="Li, Liyang">
+  <meta name="citation_author" content="Wang, Xuehao">
+  <meta name="citation_author" content="Shi, Duochao">
+  <meta name="citation_author" content="Zhang, Haokai">
+  <meta name="citation_author" content="Shu, Jiuhe">
+  <meta name="citation_author" content="Li, Xiaoman">
+  <meta name="citation_author" content="Chen, Hao">
+  <meta name="citation_author" content="Chen, Jingdong">
+  <meta name="citation_author" content="Shen, Chunhua">
+  <meta name="citation_publication_date" content="2026/12">
+
+  <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
+  <link rel="preload" href="static/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="static/css/index.css">
+  <script src="static/js/index.js" defer></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "headline": "Benchmarking Multi-Teacher On-Policy Distillation for Practical Capability Consolidation",
+    "name": "Benchmarking Multi-Teacher On-Policy Distillation for Practical Capability Consolidation",
+    "description": "Controlled benchmark and unified platform evaluating 10 multi-teacher on-policy distillation methods across 6 capability domains, 3 Qwen3.5 model scales, 14 benchmarks, and 450 checkpoint evaluations.",
+    "author": [
+      {"@type": "Person", "name": "Linhao Zhong", "url": "https://zhongzero.github.io/"},
+      {"@type": "Person", "name": "Huanyi Zheng"},
+      {"@type": "Person", "name": "Liyang Li"},
+      {"@type": "Person", "name": "Xuehao Wang"},
+      {"@type": "Person", "name": "Duochao Shi"},
+      {"@type": "Person", "name": "Haokai Zhang"},
+      {"@type": "Person", "name": "Jiuhe Shu"},
+      {"@type": "Person", "name": "Xiaoman Li"},
+      {"@type": "Person", "name": "Hao Chen"},
+      {"@type": "Person", "name": "Jingdong Chen"},
+      {"@type": "Person", "name": "Chunhua Shen", "url": "https://cshen.github.io/"}
+    ],
+    "datePublished": "2026-12",
+    "url": "https://aim-uofa.github.io/MOPD-Bench/",
+    "codeRepository": "https://github.com/aim-uofa/MOPD-Bench",
+    "image": "https://aim-uofa.github.io/MOPD-Bench/static/images/overview.png",
+    "isAccessibleForFree": true
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="site-header">
+    <nav class="container nav-inner" aria-label="Primary navigation">
+      <a class="brand" href="#top" aria-label="MOPD-Bench, back to top">
+        <img class="brand-mark" src="static/images/favicon.svg" width="27" height="27" alt="">
+        <span>MOPD-Bench <span class="brand-sub">· Capability Consolidation</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="#overview">Overview</a>
+        <a class="hide-mobile" href="#setup">Setup</a>
+        <a href="#results">Results</a>
+        <a href="#dynamics">Dynamics &amp; Cost</a>
+        <a href="#agentic">Agentic Divergence</a>
+        <a class="hide-mobile" href="#platform">Quick Start</a>
+        <a href="#citation">Citation</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ==================== HERO ==================== -->
+    <div class="hero-wrap" id="top">
+      <section class="hero container" aria-labelledby="paper-title">
+        <p class="eyebrow"><span class="eyebrow-pill">MOPD-Bench · Multi-Teacher On-Policy Distillation</span></p>
+        <h1 id="paper-title">
+          Benchmarking <span class="hl">Multi-Teacher On-Policy Distillation</span> for Practical Capability Consolidation
+        </h1>
+        <p class="hero-subtitle">
+          Consolidating six frozen domain-specialized GRPO teachers across single-turn reasoning and multi-turn interactive agents into a single student — comparing ten representative methods under one controlled protocol.
+        </p>
+
+        <div class="authors" aria-label="Authors">
+          <span><a href="https://zhongzero.github.io/" target="_blank" rel="noopener noreferrer">Linhao Zhong</a><sup>1,2,*</sup></span>
+          <span>Huanyi Zheng<sup>1,*</sup></span>
+          <span>Liyang Li<sup>1</sup></span>
+          <span>Xuehao Wang<sup>1</sup></span>
+          <span>Duochao Shi<sup>1</sup></span>
+          <span>Haokai Zhang<sup>1</sup></span>
+          <span>Jiuhe Shu<sup>1</sup></span>
+          <span>Xiaoman Li<sup>1</sup></span>
+          <span>Hao Chen<sup>1</sup></span>
+          <span>Jingdong Chen<sup>2</sup></span>
+          <span><a href="https://cshen.github.io/" target="_blank" rel="noopener noreferrer">Chunhua Shen</a><sup>1,2</sup></span>
+        </div>
+
+        <div class="affiliations">
+          <span><sup>1</sup> Zhejiang University, State Lab of CAD &amp; CG</span>
+          <span><sup>2</sup> Ant Group</span>
+        </div>
+        <p class="author-notes"><sup>*</sup> Equal contribution &nbsp;·&nbsp; December 2026</p>
+
+        <div class="publication-links" aria-label="Project resources">
+          <a class="button primary" href="https://github.com/aim-uofa/MOPD-Bench" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/></svg>
+            Code (GitHub)
+          </a>
+          <a class="button accent-outline" href="https://huggingface.co/mopdEvaluation" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5c1 1.5 2.2 2.2 3.5 2.2s2.5-.7 3.5-2.2"/></svg>
+            Hugging Face (18 Teachers &amp; Data)
+          </a>
+          <span class="button coming-soon" role="status" aria-label="arXiv preprint coming soon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg>
+            arXiv <span class="soon-tag">Coming Soon</span>
+          </span>
+          <a class="button" href="#results">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>
+            Interactive Results
+          </a>
+          <a class="button" href="#citation">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h5v6H6zm7 0h5v6h-5zM11 13c0 3.5-1.8 4.5-3.5 4.5M18 13c0 3.5-1.8 4.5-3.5 4.5"/></svg>
+            BibTeX
+          </a>
+        </div>
+
+        <dl class="scale-strip" aria-label="Study scale at a glance">
+          <div class="scale-item">
+            <dt>10</dt>
+            <dd>Evaluated Methods<span>3 OPD / MOPD families</span></dd>
+          </div>
+          <div class="scale-item">
+            <dt>6</dt>
+            <dd>Capability Domains<span>3 single-turn · 3 agentic</span></dd>
+          </div>
+          <div class="scale-item">
+            <dt>14</dt>
+            <dd>Eval Benchmarks<span>up to 32 seeds / task</span></dd>
+          </div>
+          <div class="scale-item">
+            <dt>3</dt>
+            <dd>Qwen3.5 Scales<span>2B · 4B · 9B students</span></dd>
+          </div>
+          <div class="scale-item">
+            <dt>450</dt>
+            <dd>Checkpoint Sweeps<span>30 runs × 15 checkpoints</span></dd>
+          </div>
+          <div class="scale-item">
+            <dt>12,915.4</dt>
+            <dd>Recorded TPU-Hours<span>Google Cloud TPU v7x</span></dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
+    <!-- ==================== OVERVIEW & KEY FINDINGS ==================== -->
+    <section class="section" id="overview" aria-labelledby="overview-title">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow">Motivation &amp; Study Overview</p>
+          <h2 id="overview-title">Bridging Industrial MOPD Practice and Academic OPD Research</h2>
+          <p class="section-lead">
+            Frontier post-training pipelines (such as MiMo-V2-Flash, GLM-5, Nemotron 3 Ultra, DeepSeek-V4, and Kimi K3) routinely deploy <strong>multi-teacher on-policy distillation (MOPD)</strong> to merge domain-specialized RL teachers into one student. Yet academic research remains concentrated on single-teacher setups, industrial reports disagree on the best objective, and unaligned teacher pools obscure which mechanisms truly transfer.
+          </p>
+        </div>
+
+        <figure class="paper-figure">
+          <a class="figure-link" href="static/images/overview.png" data-zoom data-title="Figure 1 · Motivation and Unified MOPD Benchmarking Study" data-pdf="static/pdfs/overview.pdf" data-caption="Figure 1. Single-teacher dominance in academic OPD research, conflicting industrial reports, inconsistent setups, and high specialist-training costs motivate a controlled study consolidating 6 frozen GRPO teachers into 1 student across 10 methods, 3 Qwen3.5 scales, 14 benchmarks, and 450 checkpoint evaluations (12,915.4 TPU-hours)." aria-label="Enlarge Figure 1: MOPD-Bench study overview">
+            <img src="static/images/overview.png" width="6053" height="2031" fetchpriority="high" alt="Figure 1: Left panel shows why benchmark multi-teacher OPD (83.7% single-teacher vs 16.3% multi-teacher in a 90-day survey of 203 arXiv preprints, conflicting industrial reports between DeepSeek-V4/Solar Open 2 and Kimi K3/Nemotron 3 Ultra, inconsistent setups, and high compute barriers). Right panel summarizes our unified MOPD study across 6 specialist teachers, 10 methods, 3 model sizes, 14 benchmarks, 450 checkpoint evaluations, and 12,915.4 TPU-hours.">
+            <span class="zoom-hint" aria-hidden="true">Click to enlarge ↗</span>
+          </a>
+          <figcaption>
+            <span><strong>Figure 1.</strong> Motivation and architecture of our controlled MOPD benchmark consolidating six frozen GRPO specialists into a single student policy across single-turn and multi-turn domains.</span>
+            <span class="fig-actions">
+              <a href="static/images/overview.png" target="_blank" rel="noopener">Full PNG ↗</a>
+              <a href="static/pdfs/overview.pdf" target="_blank" rel="noopener">Vector PDF ↗</a>
+            </span>
+          </figcaption>
+        </figure>
+
+        <!-- Three Core Findings (Main Paper §1) -->
+        <div class="findings-grid" aria-label="Three main empirical findings">
+          <article class="finding-card">
+            <div class="finding-num">Finding 01 · Final Accuracy</div>
+            <h3>Basic MOPD Already Approaches the Teacher Composite</h3>
+            <p>
+              Under an aligned protocol, standard OPD baselines nearly match the in-domain specialist teacher composite at every scale. Neither adapted single-teacher objectives nor dedicated MOPD methods consistently outperform basic MOPD, and scale-specific winners invert across model sizes.
+            </p>
+            <div class="finding-stat">
+              <strong>64.52% <span style="font-weight:500;color:var(--muted)">vs.</span> 64.68%</strong>
+              <span>3-scale mean of OPD (Student Top-K) vs. Domain Teachers (0.16 pp gap)</span>
+            </div>
+          </article>
+
+          <article class="finding-card teal-top">
+            <div class="finding-num">Finding 02 · Dynamics &amp; Cost</div>
+            <h3>Similar Final Scores Mask Speed, Stability &amp; Cost Gaps</h3>
+            <p>
+              Endpoint rankings miss rapid early consolidation (e.g., AOPD leads 3-scale trajectory AUC despite ranking 5th at step 300), cyclic cross-domain regressions (up to −5.61 pp aggregate and −84.52 pp single-task drops), and heavy 6-teacher token-routing overhead.
+            </p>
+            <div class="finding-stat">
+              <strong>1.27× – 1.94×</strong>
+              <span>Training TPU-hours for 6-teacher token routing, trailing basic OPD at equal budget</span>
+            </div>
+          </article>
+
+          <article class="finding-card amber-top">
+            <div class="finding-num">Finding 03 · Task Regimes</div>
+            <h3>Single-Turn Parity Contrasts with Sharp Agentic Divergence</h3>
+            <p>
+              Nine of ten methods finish nearly indistinguishable across all 11 math, code, and instruction-following tasks, yet diverge sharply on multi-turn agentic environments due to action-format collapse, support mismatch, extrapolation drift, and routing drift.
+            </p>
+            <div class="finding-stat">
+              <strong>0.26 pp <span style="font-weight:500;color:var(--muted)">vs.</span> 16.10 pp</strong>
+              <span>Method spread on 11 single-turn tasks vs. 3 multi-turn agentic tasks</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Abstract (Main Paper Frontmatter) -->
+        <div style="margin-top: 34px;">
+          <div class="abstract-box narrow">
+            <p class="eyebrow" style="margin-bottom: 10px;">Abstract</p>
+            <p>
+              On-policy distillation (OPD) has attracted wide attention in large language model post-training, particularly in industry, where <strong>multi-teacher on-policy distillation (MOPD)</strong> consolidates domain-specialized teachers into one student. However, academic research lags behind industrial practice. Most OPD studies consider only single-teacher settings, and even the few MOPD studies use differing teachers, data mixtures, and protocols. Costly specialist-teacher training and multi-domain rollouts further motivate a shared basis for comparison.
+            </p>
+            <p>
+              To bridge this gap, we benchmark <strong>10 representative methods</strong> across <strong>six domains</strong> and <strong>three model sizes</strong>, covering standard OPD baselines, single-teacher OPD methods applied to MOPD, and dedicated MOPD methods. Our study spans <strong>14 benchmarks</strong> and <strong>450 checkpoint evaluations</strong>, totaling <strong>12,915.4 recorded TPU-hours</strong>. Our evaluation yields three main findings. First, basic MOPD with standard OPD objectives already approaches the teacher composite reference, leaving limited room to improve final accuracy. Second, similar final scores mask substantial differences in convergence speed, training stability, and multi-teacher compute cost. Third, near-identical single-turn performance contrasts with sharp divergence and severe degradation on multi-turn agentic tasks. We release all code, specialist teacher models, and evaluation pipelines, and hope this unified platform helps researchers focus more on practical MOPD beyond single-teacher settings.
+            </p>
+          </div>
+        </div>
+
+        <!-- 90-Day Literature Survey Banner (§1 Motivation & Appendix F) -->
+        <div class="survey-banner" aria-label="90-day arXiv OPD literature survey" style="margin-top: 30px;">
+          <div class="survey-text">
+            <h3>90-Day Literature Survey of 203 Teacher–Student LLM OPD Preprints</h3>
+            <p>
+              Across 1,663 unique first-submission arXiv records screened over a 90-day window (2.26 OPD papers/day; full inventory in Appendix F), <strong>more than 5× as many studies</strong> evaluate single-teacher distillation as examine multi-teacher consolidation.
+            </p>
+          </div>
+          <div class="survey-bar-wrap">
+            <div class="survey-bar" role="img" aria-label="170 single-teacher papers (83.7%) versus 33 multi-teacher papers (16.3%)">
+              <div class="survey-seg-single">83.7% Single-Teacher (170)</div>
+              <div class="survey-seg-multi">16.3% (33)</div>
+            </div>
+            <div class="survey-legend">
+              <span>Sep 14 – Dec 12, 2026 UTC · 203 LLM OPD preprints</span>
+              <span>33 Multi-Teacher MOPD (5.15 : 1 ratio)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 01: UNIFIED SETUP ==================== -->
+    <section class="section tinted" id="setup" aria-labelledby="setup-title">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow">01 / Unified Formulation &amp; Experimental Protocol</p>
+          <h2 id="setup-title">Ten Methods, Six Domains, One Controlled Loop</h2>
+          <p class="section-lead">
+            At each Qwen3.5 scale (2B, 4B, 9B), we independently train six frozen specialist teachers <span class="math">{<i>q<sub>d</sub></i>}<sub><i>d</i>=1</sub><sup>6</sup></span> from <span class="math"><i>π</i><sub>ref</sub></span> via domain-specific GRPO. Every consolidation run initializes <span class="math"><i>π<sub>θ</sub></i> ← <i>π</i><sub>ref</sub></span> and executes 300 cyclic on-policy steps (50 updates per domain) under identical task streams, decoding settings, TurnMask response supervision, and AdamW hyperparameters.
+          </p>
+        </div>
+
+        <div class="protocol-bar" aria-label="Shared protocol parameters">
+          <div class="protocol-chip">
+            <div class="chip-label">Shared Cyclic Schedule</div>
+            <div class="chip-val">300 Steps · 50 / Domain</div>
+            <p>Balanced 6-domain rotation, 32 tasks/step, identical task order across all 10 methods.</p>
+          </div>
+          <div class="protocol-chip">
+            <div class="chip-label">On-Policy Rollouts</div>
+            <div class="chip-val">T = 1.0 · Support K = 32</div>
+            <p>Reward-free student rollouts; prompts, padding &amp; env observations masked via TurnMask.</p>
+          </div>
+          <div class="protocol-chip">
+            <div class="chip-label">Optimization &amp; Precision</div>
+            <div class="chip-val">AdamW lr = 1e-6</div>
+            <p>Single full-batch update/step, global token-mean reduction, FP32 master states + BF16 compute.</p>
+          </div>
+          <div class="protocol-chip">
+            <div class="chip-label">Multi-Seed Evaluation</div>
+            <div class="chip-val">T = 0.4 · 32 / 4 Seeds</div>
+            <p>32 seeds on AIME24/25 &amp; HMMT25, 4 seeds elsewhere at step 300; 15 checkpoints every 20 steps.</p>
+          </div>
+        </div>
+
+            <!-- 3-Family Method Taxonomy -->
+        <div class="taxonomy-grid" aria-label="Taxonomy of the 10 evaluated methods">
+          <article class="family-card">
+            <div class="family-head">
+              <h3>Standard OPD Baselines</h3>
+              <span class="family-count">3 Methods</span>
+            </div>
+            <ul class="method-items">
+              <li>
+                <div class="method-top">
+                  <span class="method-name">OPD (Sampled)</span>
+                  <span class="method-badges"><span class="m-badge">1 Teacher <i>q<sub>d</sub></i></span><span class="m-badge ref">Sampled <i>y<sub>t</sub></i></span></span>
+                </div>
+                <p>Clipped reverse-KL policy gradient using sampled-token log-ratio advantage <span class="math">log(<i>q<sub>d</sub></i> / <i>p</i><sub>old</sub>)</span>.</p>
+              </li>
+              <li>
+                <div class="method-top">
+                  <span class="method-name">OPD (Student Top-K)</span>
+                  <span class="method-badges"><span class="m-badge">1 Teacher <i>q<sub>d</sub></i></span><span class="m-badge ref">Student Top-32</span></span>
+                </div>
+                <p>Doubly renormalized local reverse KL over rollout-student top-<i>K</i> candidates <span class="math"><i>S<sub>t</sub></i><sup>stu</sup></span>.</p>
+              </li>
+              <li>
+                <div class="method-top">
+                  <span class="method-name">OPD (Teacher Top-K)</span>
+                  <span class="method-badges"><span class="m-badge">1 Teacher <i>q<sub>d</sub></i></span><span class="m-badge ref">Teacher Top-32</span></span>
+                </div>
+                <p>Doubly renormalized local reverse KL truncated to specialist top-<i>K</i> candidates <span class="math"><i>S<sub>t</sub></i><sup>tea</sup></span>.</p>
+              </li>
+            </ul>
+          </article>
+
+          <article class="family-card family-single">
+            <div class="family-head">
+              <h3>Single-Teacher OPD → MOPD</h3>
+              <span class="family-count">4 Methods</span>
+            </div>
+            <ul class="method-items">
+              <li>
+                <div class="method-top">
+                  <span class="method-name">ExOPD</span>
+                  <span class="method-badges"><span class="m-badge">1 Teacher + <i>π</i><sub>ref</sub></span><span class="m-badge ref"><i>λ</i><sub>Ex</sub> = 1.2</span></span>
+                </div>
+                <p>Reference-anchored reward extrapolation amplifying specialist log-shift over pretrained <span class="math"><i>π</i><sub>ref</sub></span>.</p>
+              </li>
+              <li>
+                <div class="method-top">
+                  <span class="method-name">EOPD</span>
+                  <span class="method-badges"><span class="m-badge">1 Teacher <i>q<sub>d</sub></i></span><span class="m-badge ref">Entropy <i>τ</i> = 0.8</span></span>
+                </div>
+                <p>Sampled policy gradient augmented with teacher top-<i>K</i> forward KL on high-entropy tokens.</p>
+              </li>
+              <li>
+                <div class="method-top">
+                  <span class="method-name">AOPD</span>
+                  <span class="method-badges"><span class="m-badge">1 Teacher <i>q<sub>d</sub></i></span><span class="m-badge ref">Sign-Switched</span></span>
+                </div>
+                <p>Asymmetric switching between positive-advantage PG and unrenormalized teacher top-<i>K</i> imitation.</p>
+              </li>
+              <li>
+                <div class="method-top">
+                  <span class="method-name">vOPD</span>
+                  <span class="method-badges"><span class="m-badge">1 Teacher <i>q<sub>d</sub></i></span><span class="m-badge ref">Control Variate</span></span>
+                </div>
+                <p>Sampled policy gradient subtracting a detached local negative-RKL baseline over <span class="math"><i>S<sub>t</sub></i><sup>stu</sup></span>.</p>
+              </li>
+            </ul>
+          </article>
+
+          <article class="family-card family-mopd">
+            <div class="family-head">
+              <h3>Dedicated MOPD Methods</h3>
+              <span class="family-count">3 Methods</span>
+            </div>
+            <ul class="method-items">
+              <li>
+                <div class="method-top">
+                  <span class="method-name">Latent-MOPD</span>
+                  <span class="method-badges"><span class="m-badge">1 Teacher <i>q<sub>d</sub></i></span><span class="m-badge ref">Hidden → Token</span></span>
+                </div>
+                <p>Crossfades layer-normalized hidden-state MSE (last 3 layers) into batch-standardized token distillation.</p>
+              </li>
+              <li>
+                <div class="method-top">
+                  <span class="method-name">MOPD-Router</span>
+                  <span class="method-badges"><span class="m-badge warn">All 6 Teachers + <i>π</i><sub>ref</sub></span><span class="m-badge ref">Label-Free</span></span>
+                </div>
+                <p>Parameter-free per-token cosine-alignment routing across all six specialist shifts relative to <span class="math"><i>π</i><sub>ref</sub></span>.</p>
+              </li>
+              <li>
+                <div class="method-top">
+                  <span class="method-name">TrustMOPD</span>
+                  <span class="method-badges"><span class="m-badge warn">All 6 Teachers + <i>π</i><sub>ref</sub></span><span class="m-badge ref">Label-Free · <i>γ</i> = 7</span></span>
+                </div>
+                <p>Offline-calibrated displacement-power <span class="math">(<i>ρ<sub>i,t</sub></i> / <i>μ<sub>i</sub></i>)<sup><i>γ</i></sup></span> geometric teacher mixture over <span class="math"><i>S<sub>t</sub></i><sup>stu</sup></span>.</p>
+              </li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- 6 Domains & 14 Benchmarks Split -->
+        <div class="domains-split" aria-label="Six training domains and fourteen evaluation benchmarks">
+          <div class="domain-group">
+            <div class="domain-group-head">
+              <h3>Single-Turn Reasoning &amp; Alignment</h3>
+              <span class="regime-tag">3 Domains · 11 Benchmarks (ST-11)</span>
+            </div>
+            <div class="domain-row">
+              <div class="domain-title">Mathematics<span>DAPO-Math (17,917) · 4k cap</span></div>
+              <div class="domain-bench">
+                <div class="bench-pills">
+                  <span class="bench-pill">GSM8K (1,319)</span>
+                  <span class="bench-pill">MATH500 (500)</span>
+                  <span class="bench-pill">AIME24 (30)</span>
+                  <span class="bench-pill">AIME25 (30)</span>
+                  <span class="bench-pill">HMMT25 (30)</span>
+                </div>
+                Graded with Math-Verify 0.9.0; 32 seeds on competition math.
+              </div>
+            </div>
+            <div class="domain-row">
+              <div class="domain-title">Code Generation<span>AceCode-Hard (20,822) · 16k cap</span></div>
+              <div class="domain-bench">
+                <div class="bench-pills">
+                  <span class="bench-pill">HumanEval+ (164)</span>
+                  <span class="bench-pill">MBPP+ (378)</span>
+                  <span class="bench-pill">LCB-v5 (880)</span>
+                  <span class="bench-pill">LCB-v6 (1,055)</span>
+                </div>
+                Strict functional pass@1 via EvalPlus 0.3.1 &amp; official LiveCodeBench graders.
+              </div>
+            </div>
+            <div class="domain-row">
+              <div class="domain-title">Instruction Following<span>IFBench Train (95,373) · 4k cap</span></div>
+              <div class="domain-bench">
+                <div class="bench-pills">
+                  <span class="bench-pill">IFEval (541)</span>
+                  <span class="bench-pill">IFBench (300)</span>
+                </div>
+                Verifiable multi-constraint prompt-strict accuracy via official IFBench verifier.
+              </div>
+            </div>
+          </div>
+
+          <div class="domain-group">
+            <div class="domain-group-head">
+              <h3>Multi-Turn Interactive Agents</h3>
+              <span class="regime-tag agentic">3 Domains · 3 Environments (Agent-3)</span>
+            </div>
+            <div class="domain-row">
+              <div class="domain-title">ALFWorld<span>3,553 games · up to 50 turns</span></div>
+              <div class="domain-bench">
+                <div class="bench-pills">
+                  <span class="bench-pill">140 valid_seen Games</span>
+                  <span class="bench-pill">6 Household Subtasks</span>
+                </div>
+                Embodied text household tasks (Pick, Look, Clean, Heat, Cool, Pick2); 512 tokens/turn.
+              </div>
+            </div>
+            <div class="domain-row">
+              <div class="domain-title">WebShop<span>6,410 train goals · up to 15 turns</span></div>
+              <div class="domain-bench">
+                <div class="bench-pills">
+                  <span class="bench-pill">128 Fixed Test Goals (IDs 0–499)</span>
+                  <span class="bench-pill">Lucene Catalog</span>
+                </div>
+                Attribute-constrained product search &amp; purchase via strict <code>search[...]</code> / <code>click[...]</code> actions.
+              </div>
+            </div>
+            <div class="domain-row">
+              <div class="domain-title">Search-QA<span>169,615 train Qs · up to 4 turns</span></div>
+              <div class="domain-bench">
+                <div class="bench-pills">
+                  <span class="bench-pill">3,125 Stratified QA Items</span>
+                  <span class="bench-pill">7 Single/Multi-Hop Sets</span>
+                </div>
+                Multi-turn retrieval over 21M Wikipedia passages (E5 + FAISS): NQ, TriviaQA, PopQA, HotpotQA, 2Wiki, MuSiQue, Bamboogle.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 02: MAIN RESULTS ==================== -->
+    <section class="section" id="results" aria-labelledby="results-title">
+      <div class="container">
+        <div class="results-summary-grid">
+          <div>
+            <p class="eyebrow">02 / Step-300 Capability Consolidation</p>
+            <h2 id="results-title">Standard OPD Already Matches the Specialist Teacher Composite</h2>
+            <p class="section-lead">
+              Consolidating the six GRPO teachers boosts the pretrained backbone by <strong>+13.0 to +21.0 points</strong> across scales, matching or slightly surpassing the in-domain specialist composite at every size. Across all three scales equally, <strong>OPD (Student Top-K)</strong> (64.52%) and <strong>OPD (Sampled)</strong> (64.45%) rank 1st and 2nd — within 0.23 points of <em>Domain Teachers</em> (64.68%) at <strong>1.00×</strong> baseline training cost.
+            </p>
+            <div class="scale-leap-cards" aria-label="Pretrained to consolidated student gains">
+              <div class="leap-card">
+                <div class="leap-scale">Qwen3.5-2B</div>
+                <div class="leap-nums">31.51 <span class="arrow">→</span> 52.55%</div>
+                <div class="leap-ref">Teachers: 52.44% (+0.11)</div>
+              </div>
+              <div class="leap-card">
+                <div class="leap-scale">Qwen3.5-4B</div>
+                <div class="leap-nums">53.58 <span class="arrow">→</span> 70.36%</div>
+                <div class="leap-ref">Teachers: 69.50% (+0.86)</div>
+              </div>
+              <div class="leap-card">
+                <div class="leap-scale">Qwen3.5-9B</div>
+                <div class="leap-nums">59.28 <span class="arrow">→</span> 72.30%</div>
+                <div class="leap-ref">Teachers: 72.11% (+0.19)</div>
+              </div>
+            </div>
+          </div>
+
+          <figure class="paper-figure">
+            <a class="figure-link" href="static/images/cross_scale_summary.png" data-zoom data-title="Figure 4 · Three-Scale Accuracy Breakdown &amp; Relative Training Cost" data-pdf="static/pdfs/cross_scale_summary.pdf" data-caption="Figure 4. Three-scale summary averaged equally across Qwen3.5-2B, 4B, and 9B: (a) Step-300 scores on multi-turn Agent-3, 6-domain mean Avg-6, and single-turn ST-11; (b) Mean per-scale training TPU-hour ratio relative to OPD (Sampled)." aria-label="Enlarge Figure 4: Three-scale summary">
+              <img src="static/images/cross_scale_summary.png" width="4400" height="2886" loading="lazy" alt="Figure 4: Three-scale accuracy breakdown showing tightly aligned ST-11 blue dots around 66.5%, wide spread on Agent-3 orange diamonds from 40.55% to 56.65%, and 1.65x / 1.58x relative TPU-hour bars for MOPD-Router and TrustMOPD.">
+              <span class="zoom-hint" aria-hidden="true">Click to enlarge ↗</span>
+            </a>
+            <figcaption>
+              <span><strong>Figure 4.</strong> Three-scale summary (2B / 4B / 9B) comparing <strong>Agent-3</strong>, <strong>Avg-6</strong>, <strong>ST-11</strong>, and relative training TPU-hours.</span>
+              <span class="fig-actions">
+                <a href="static/pdfs/cross_scale_summary.pdf" target="_blank" rel="noopener">PDF ↗</a>
+              </span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Interactive Results Explorer (Main Paper Table 1 first, Appendix Table S8 last) -->
+        <div class="explorer-card" id="results-explorer">
+          <div class="explorer-toolbar">
+            <div class="tab-group" role="tablist" aria-label="Model scale views" data-tab-group="main-results">
+              <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab-target="res-paper-img">Paper Table 1 (450 DPI)</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-target="res-2b">Table 1 · Qwen3.5-2B</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-target="res-4b">Table 1 · Qwen3.5-4B</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-target="res-9b">Table 1 · Qwen3.5-9B</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-target="res-3scale">Table S8 · 3-Scale Summary</button>
+            </div>
+            <div class="filter-group" id="results-family-filter" aria-label="Highlight method family" hidden>
+              <span class="filter-label">Highlight:</span>
+              <button class="filter-pill active" type="button" data-family-filter="all">All (10)</button>
+              <button class="filter-pill" type="button" data-family-filter="std"><i class="fam-dot std"></i>Standard OPD</button>
+              <button class="filter-pill" type="button" data-family-filter="single"><i class="fam-dot single"></i>Single-Teacher</button>
+              <button class="filter-pill" type="button" data-family-filter="mopd"><i class="fam-dot mopd"></i>Dedicated MOPD</button>
+            </div>
+          </div>
+
+          <!-- Panel 1 (Main Paper): Full High-DPI Table 1 Image -->
+          <div class="explorer-panel" id="res-paper-img" data-tab-panel="main-results">
+            <div class="panel-header">
+              <h3>Table 1 · Step-300 Capability-Consolidation Results Across 14 Benchmarks &amp; 3 Model Sizes (450 DPI)</h3>
+              <span class="panel-hint">Click table image to enlarge · Switch tabs above to sort columns interactively</span>
+            </div>
+            <a class="figure-link" href="static/images/table1_step300.png" data-zoom data-title="Table 1 · Step-300 Capability-Consolidation Results (2B, 4B, 9B)" data-caption="Table 1 from the paper: Step-300 capability-consolidation results across 14 benchmarks and three Qwen3.5 model sizes." aria-label="Enlarge Table 1 image">
+              <img src="static/images/table1_step300.png" width="5601" height="3731" loading="lazy" alt="Table 1 rendered from the paper showing all 14 benchmark columns across Qwen3.5-2B, 4B, and 9B.">
+              <span class="zoom-hint" aria-hidden="true">Click to enlarge ↗</span>
+            </a>
+            <p class="table-caption-note">
+              <strong>Table 1.</strong> Benchmark columns report mean<sub>±SD</sub> at <i>T</i> = 0.4 over 32 rollout seeds on AIME24, AIME25, and HMMT25 and 4 seeds elsewhere, while <strong>Avg.</strong> reports the 14-benchmark equal-weight mean<sub>±SE</sub>. Indigo bold and underlining mark the highest and second-highest means among the 10 methods within each model size and column.
+            </p>
+          </div>
+
+          <!-- Panel 2: Qwen3.5-2B Full 14 Benchmarks -->
+          <div class="explorer-panel" id="res-2b" data-tab-panel="main-results" hidden>
+            <div class="panel-header">
+              <h3>Qwen3.5-2B · Step-300 Results Across All 14 Benchmarks (Table 1)</h3>
+              <span class="panel-hint">ExOPD leads by +0.28 pp over OPD (Student Top-K); EOPD &amp; vOPD collapse to 0.00% on WebShop</span>
+            </div>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Qwen3.5-2B 14-benchmark results">
+              <table class="data-table sortable-table">
+                <thead>
+                  <tr class="group-row">
+                    <th></th><th colspan="5">Mathematics</th><th colspan="4">Code Generation</th><th colspan="2">Instruction Following</th><th colspan="3">Interactive Agents</th><th>Overall</th>
+                  </tr>
+                  <tr class="col-row">
+                    <th>Method</th>
+                    <th class="sortable">GSM8K</th><th class="sortable">MATH500</th><th class="sortable">AIME24</th><th class="sortable">AIME25</th><th class="sortable">HMMT25</th>
+                    <th class="sortable">HumanEval+</th><th class="sortable">MBPP+</th><th class="sortable">LCB-v5</th><th class="sortable">LCB-v6</th>
+                    <th class="sortable">IFEval</th><th class="sortable">IFBench</th>
+                    <th class="sortable">ALFWorld</th><th class="sortable">WebShop</th><th class="sortable">Search-QA</th>
+                    <th class="sortable focus-col">Avg.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="ref-row"><th scope="row">Pretrained</th><td>79.55<span class="sd">±0.45</span></td><td>75.35<span class="sd">±1.69</span></td><td>15.62<span class="sd">±6.80</span></td><td>15.10<span class="sd">±3.28</span></td><td>7.08<span class="sd">±3.36</span></td><td>50.00<span class="sd">±2.34</span></td><td>40.67<span class="sd">±0.45</span></td><td>17.73<span class="sd">±0.21</span></td><td>18.34<span class="sd">±0.25</span></td><td>67.33<span class="sd">±0.90</span></td><td>25.25<span class="sd">±1.95</span></td><td>10.00<span class="sd">±0.58</span></td><td>5.40<span class="sd">±1.25</span></td><td>13.74<span class="sd">±0.31</span></td><td class="focus-col">31.51<span class="sd">±0.17</span></td></tr>
+                  <tr class="ref-row teacher-ref"><th scope="row">Domain Teachers</th><td>87.93<span class="sd">±0.95</span></td><td>90.75<span class="sd">±1.00</span></td><td>46.35<span class="sd">±5.58</span></td><td>35.62<span class="sd">±4.82</span></td><td>22.60<span class="sd">±3.95</span></td><td>63.87<span class="sd">±3.93</span></td><td>57.41<span class="sd">±2.60</span></td><td>28.24<span class="sd">±0.78</span></td><td>27.49<span class="sd">±1.49</span></td><td>79.21<span class="sd">±0.44</span></td><td>47.08<span class="sd">±2.22</span></td><td>34.11<span class="sd">±1.88</span></td><td>81.46<span class="sd">±0.92</span></td><td>32.10<span class="sd">±0.11</span></td><td class="focus-col">52.44<span class="sd">±0.24</span></td></tr>
+                  <tr data-family="std"><th scope="row"><i class="fam-dot std"></i>OPD (Sampled)</th><td data-val="87.68">87.68<span class="sd">±0.51</span></td><td data-val="91.05">91.05<span class="sd">±1.46</span></td><td data-val="47.19"><span class="val-second">47.19</span><span class="sd">±5.29</span></td><td data-val="35.94">35.94<span class="sd">±4.84</span></td><td data-val="20.62">20.62<span class="sd">±3.73</span></td><td data-val="61.43">61.43<span class="sd">±0.58</span></td><td data-val="54.83"><span class="val-best">54.83</span><span class="sd">±1.27</span></td><td data-val="29.89">29.89<span class="sd">±0.50</span></td><td data-val="28.44">28.44<span class="sd">±1.09</span></td><td data-val="76.06">76.06<span class="sd">±0.57</span></td><td data-val="42.67">42.67<span class="sd">±1.12</span></td><td data-val="34.82">34.82<span class="sd">±0.90</span></td><td data-val="71.76">71.76<span class="sd">±1.22</span></td><td data-val="31.78">31.78<span class="sd">±0.10</span></td><td class="focus-col" data-val="51.01">51.01<span class="sd">±0.15</span></td></tr>
+                  <tr data-family="std"><th scope="row"><i class="fam-dot std"></i>OPD (Student Top-K)</th><td data-val="87.30">87.30<span class="sd">±0.65</span></td><td data-val="90.75">90.75<span class="sd">±0.44</span></td><td data-val="46.88">46.88<span class="sd">±4.86</span></td><td data-val="36.15">36.15<span class="sd">±5.16</span></td><td data-val="23.85"><span class="val-best">23.85</span><span class="sd">±6.11</span></td><td data-val="62.35">62.35<span class="sd">±1.60</span></td><td data-val="53.70">53.70<span class="sd">±1.26</span></td><td data-val="29.83">29.83<span class="sd">±1.15</span></td><td data-val="29.08">29.08<span class="sd">±0.83</span></td><td data-val="78.83"><span class="val-second">78.83</span><span class="sd">±0.49</span></td><td data-val="46.92">46.92<span class="sd">±1.37</span></td><td data-val="31.96">31.96<span class="sd">±1.58</span></td><td data-val="81.69"><span class="val-best">81.69</span><span class="sd">±1.21</span></td><td data-val="32.54">32.54<span class="sd">±0.08</span></td><td class="focus-col" data-val="52.27"><span class="val-second">52.27</span><span class="sd">±0.17</span></td></tr>
+                  <tr data-family="std"><th scope="row"><i class="fam-dot std"></i>OPD (Teacher Top-K)</th><td data-val="87.45">87.45<span class="sd">±0.55</span></td><td data-val="90.60">90.60<span class="sd">±1.03</span></td><td data-val="44.90">44.90<span class="sd">±6.28</span></td><td data-val="36.67">36.67<span class="sd">±6.67</span></td><td data-val="22.71">22.71<span class="sd">±5.11</span></td><td data-val="63.26">63.26<span class="sd">±1.52</span></td><td data-val="53.97">53.97<span class="sd">±1.26</span></td><td data-val="29.72">29.72<span class="sd">±0.72</span></td><td data-val="28.39">28.39<span class="sd">±1.65</span></td><td data-val="78.88"><span class="val-best">78.88</span><span class="sd">±0.63</span></td><td data-val="47.08"><span class="val-second">47.08</span><span class="sd">±1.26</span></td><td data-val="35.71"><span class="val-second">35.71</span><span class="sd">±1.54</span></td><td data-val="79.40">79.40<span class="sd">±0.74</span></td><td data-val="12.25"><span class="val-collapse">12.25</span><span class="sd">±0.16</span></td><td class="focus-col" data-val="50.78">50.78<span class="sd">±0.19</span></td></tr>
+                  <tr data-family="single"><th scope="row"><i class="fam-dot single"></i>ExOPD</th><td data-val="88.76"><span class="val-best">88.76</span><span class="sd">±0.74</span></td><td data-val="91.05">91.05<span class="sd">±1.00</span></td><td data-val="48.85"><span class="val-best">48.85</span><span class="sd">±6.20</span></td><td data-val="39.06"><span class="val-best">39.06</span><span class="sd">±4.66</span></td><td data-val="22.92">22.92<span class="sd">±4.21</span></td><td data-val="61.43">61.43<span class="sd">±3.24</span></td><td data-val="54.03">54.03<span class="sd">±0.90</span></td><td data-val="31.16"><span class="val-best">31.16</span><span class="sd">±0.87</span></td><td data-val="30.09"><span class="val-best">30.09</span><span class="sd">±0.41</span></td><td data-val="75.65">75.65<span class="sd">±0.73</span></td><td data-val="44.58">44.58<span class="sd">±1.73</span></td><td data-val="35.89"><span class="val-best">35.89</span><span class="sd">±1.58</span></td><td data-val="80.27"><span class="val-second">80.27</span><span class="sd">±0.43</span></td><td data-val="31.98">31.98<span class="sd">±0.17</span></td><td class="focus-col best-overall" data-val="52.55"><span class="val-best">52.55</span><span class="sd">±0.19</span></td></tr>
+                  <tr data-family="single"><th scope="row"><i class="fam-dot single"></i>EOPD</th><td data-val="87.30">87.30<span class="sd">±0.45</span></td><td data-val="91.15"><span class="val-second">91.15</span><span class="sd">±1.02</span></td><td data-val="46.04">46.04<span class="sd">±5.38</span></td><td data-val="37.19"><span class="val-second">37.19</span><span class="sd">±5.43</span></td><td data-val="23.23"><span class="val-second">23.23</span><span class="sd">±4.36</span></td><td data-val="63.87">63.87<span class="sd">±1.44</span></td><td data-val="54.17">54.17<span class="sd">±0.76</span></td><td data-val="30.62">30.62<span class="sd">±0.70</span></td><td data-val="29.00">29.00<span class="sd">±0.34</span></td><td data-val="76.02">76.02<span class="sd">±0.97</span></td><td data-val="43.58">43.58<span class="sd">±0.74</span></td><td data-val="33.39">33.39<span class="sd">±1.88</span></td><td data-val="0.00"><span class="val-collapse">0.00</span><span class="sd">±0.00</span></td><td data-val="33.36"><span class="val-best">33.36</span><span class="sd">±0.29</span></td><td class="focus-col" data-val="46.35">46.35<span class="sd">±0.16</span></td></tr>
+                  <tr data-family="single"><th scope="row"><i class="fam-dot single"></i>AOPD</th><td data-val="87.49">87.49<span class="sd">±0.66</span></td><td data-val="91.40"><span class="val-best">91.40</span><span class="sd">±1.67</span></td><td data-val="45.94">45.94<span class="sd">±4.99</span></td><td data-val="35.62">35.62<span class="sd">±4.01</span></td><td data-val="21.77">21.77<span class="sd">±3.59</span></td><td data-val="60.37">60.37<span class="sd">±2.49</span></td><td data-val="53.11">53.11<span class="sd">±0.82</span></td><td data-val="30.09">30.09<span class="sd">±0.79</span></td><td data-val="27.94">27.94<span class="sd">±0.52</span></td><td data-val="78.88"><span class="val-best">78.88</span><span class="sd">±0.63</span></td><td data-val="47.33"><span class="val-best">47.33</span><span class="sd">±0.86</span></td><td data-val="30.89">30.89<span class="sd">±1.58</span></td><td data-val="58.72">58.72<span class="sd">±1.82</span></td><td data-val="32.27">32.27<span class="sd">±0.14</span></td><td class="focus-col" data-val="50.13">50.13<span class="sd">±0.18</span></td></tr>
+                  <tr data-family="single"><th scope="row"><i class="fam-dot single"></i>vOPD</th><td data-val="88.00"><span class="val-second">88.00</span><span class="sd">±0.54</span></td><td data-val="90.80">90.80<span class="sd">±0.91</span></td><td data-val="45.00">45.00<span class="sd">±7.53</span></td><td data-val="36.88">36.88<span class="sd">±4.14</span></td><td data-val="22.40">22.40<span class="sd">±4.34</span></td><td data-val="66.16"><span class="val-best">66.16</span><span class="sd">±2.70</span></td><td data-val="53.84">53.84<span class="sd">±0.76</span></td><td data-val="31.05"><span class="val-second">31.05</span><span class="sd">±0.38</span></td><td data-val="28.53">28.53<span class="sd">±1.01</span></td><td data-val="75.14">75.14<span class="sd">±0.44</span></td><td data-val="42.08">42.08<span class="sd">±0.74</span></td><td data-val="34.29">34.29<span class="sd">±0.00</span></td><td data-val="0.00"><span class="val-collapse">0.00</span><span class="sd">±0.00</span></td><td data-val="32.26">32.26<span class="sd">±0.12</span></td><td class="focus-col" data-val="46.17">46.17<span class="sd">±0.17</span></td></tr>
+                  <tr data-family="mopd"><th scope="row"><i class="fam-dot mopd"></i>Latent-MOPD</th><td data-val="87.85">87.85<span class="sd">±0.76</span></td><td data-val="90.55">90.55<span class="sd">±0.19</span></td><td data-val="45.73">45.73<span class="sd">±6.79</span></td><td data-val="36.98">36.98<span class="sd">±4.00</span></td><td data-val="22.71">22.71<span class="sd">±4.90</span></td><td data-val="64.48"><span class="val-second">64.48</span><span class="sd">±0.92</span></td><td data-val="54.76"><span class="val-second">54.76</span><span class="sd">±1.57</span></td><td data-val="29.60">29.60<span class="sd">±0.73</span></td><td data-val="29.50"><span class="val-second">29.50</span><span class="sd">±0.64</span></td><td data-val="77.40">77.40<span class="sd">±1.26</span></td><td data-val="40.50">40.50<span class="sd">±2.01</span></td><td data-val="35.71"><span class="val-second">35.71</span><span class="sd">±1.93</span></td><td data-val="28.54"><span class="val-collapse">28.54</span><span class="sd">±3.09</span></td><td data-val="33.34"><span class="val-second">33.34</span><span class="sd">±0.20</span></td><td class="focus-col" data-val="48.40">48.40<span class="sd">±0.21</span></td></tr>
+                  <tr data-family="mopd"><th scope="row"><i class="fam-dot mopd"></i>MOPD-Router</th><td data-val="83.98">83.98<span class="sd">±0.74</span></td><td data-val="87.15">87.15<span class="sd">±1.33</span></td><td data-val="35.21">35.21<span class="sd">±6.66</span></td><td data-val="27.50">27.50<span class="sd">±4.23</span></td><td data-val="16.77">16.77<span class="sd">±4.19</span></td><td data-val="60.37">60.37<span class="sd">±2.86</span></td><td data-val="51.92">51.92<span class="sd">±1.76</span></td><td data-val="26.96">26.96<span class="sd">±0.78</span></td><td data-val="26.11">26.11<span class="sd">±0.68</span></td><td data-val="72.41">72.41<span class="sd">±1.15</span></td><td data-val="32.83">32.83<span class="sd">±1.99</span></td><td data-val="13.93"><span class="val-collapse">13.93</span><span class="sd">±0.92</span></td><td data-val="79.60">79.60<span class="sd">±0.88</span></td><td data-val="32.18">32.18<span class="sd">±0.42</span></td><td class="focus-col" data-val="46.21">46.21<span class="sd">±0.20</span></td></tr>
+                  <tr data-family="mopd"><th scope="row"><i class="fam-dot mopd"></i>TrustMOPD</th><td data-val="87.47">87.47<span class="sd">±0.52</span></td><td data-val="91.00">91.00<span class="sd">±1.26</span></td><td data-val="43.85">43.85<span class="sd">±6.78</span></td><td data-val="34.79">34.79<span class="sd">±5.74</span></td><td data-val="21.25">21.25<span class="sd">±5.06</span></td><td data-val="63.26">63.26<span class="sd">±1.44</span></td><td data-val="53.77">53.77<span class="sd">±1.07</span></td><td data-val="29.72">29.72<span class="sd">±1.00</span></td><td data-val="28.77">28.77<span class="sd">±0.41</span></td><td data-val="77.45">77.45<span class="sd">±1.15</span></td><td data-val="46.42">46.42<span class="sd">±0.63</span></td><td data-val="21.61">21.61<span class="sd">±2.05</span></td><td data-val="62.34">62.34<span class="sd">±1.24</span></td><td data-val="32.17">32.17<span class="sd">±0.10</span></td><td class="focus-col" data-val="49.56">49.56<span class="sd">±0.18</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-caption-note">
+              <strong>Table 1 (Qwen3.5-2B).</strong> Mean<sub>±SD</sub> at <i>T</i> = 0.4 over 32 rollout seeds on AIME24, AIME25, and HMMT25 and 4 seeds elsewhere; <strong>Avg.</strong> reports 14-benchmark equal-weight mean<sub>±SE</sub>.
+            </p>
+          </div>
+
+          <!-- Panel 3: Qwen3.5-4B Full 14 Benchmarks -->
+          <div class="explorer-panel" id="res-4b" data-tab-panel="main-results" hidden>
+            <div class="panel-header">
+              <h3>Qwen3.5-4B · Step-300 Results Across All 14 Benchmarks (Table 1)</h3>
+              <span class="panel-hint">TrustMOPD (70.36%, 1.75× cost) edges out OPD (Sampled) (70.03%, 1.00× cost) by +0.33 pp</span>
+            </div>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Qwen3.5-4B 14-benchmark results">
+              <table class="data-table sortable-table">
+                <thead>
+                  <tr class="group-row">
+                    <th></th><th colspan="5">Mathematics</th><th colspan="4">Code Generation</th><th colspan="2">Instruction Following</th><th colspan="3">Interactive Agents</th><th>Overall</th>
+                  </tr>
+                  <tr class="col-row">
+                    <th>Method</th>
+                    <th class="sortable">GSM8K</th><th class="sortable">MATH500</th><th class="sortable">AIME24</th><th class="sortable">AIME25</th><th class="sortable">HMMT25</th>
+                    <th class="sortable">HumanEval+</th><th class="sortable">MBPP+</th><th class="sortable">LCB-v5</th><th class="sortable">LCB-v6</th>
+                    <th class="sortable">IFEval</th><th class="sortable">IFBench</th>
+                    <th class="sortable">ALFWorld</th><th class="sortable">WebShop</th><th class="sortable">Search-QA</th>
+                    <th class="sortable focus-col">Avg.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="ref-row"><th scope="row">Pretrained</th><td>93.52<span class="sd">±0.59</span></td><td>93.05<span class="sd">±0.30</span></td><td>57.29<span class="sd">±6.85</span></td><td>43.02<span class="sd">±6.01</span></td><td>35.00<span class="sd">±5.22</span></td><td>78.05<span class="sd">±1.11</span></td><td>65.74<span class="sd">±0.46</span></td><td>55.51<span class="sd">±0.75</span></td><td>52.32<span class="sd">±0.78</span></td><td>80.45<span class="sd">±1.02</span></td><td>29.08<span class="sd">±1.07</span></td><td>35.54<span class="sd">±1.58</span></td><td>7.99<span class="sd">±1.61</span></td><td>23.55<span class="sd">±0.54</span></td><td class="focus-col">53.58<span class="sd">±0.18</span></td></tr>
+                  <tr class="ref-row teacher-ref"><th scope="row">Domain Teachers</th><td>95.19<span class="sd">±0.35</span></td><td>97.10<span class="sd">±0.48</span></td><td>76.98<span class="sd">±4.43</span></td><td>60.52<span class="sd">±4.65</span></td><td>49.38<span class="sd">±6.01</span></td><td>87.50<span class="sd">±2.14</span></td><td>71.49<span class="sd">±1.37</span></td><td>64.38<span class="sd">±0.98</span></td><td>60.78<span class="sd">±0.59</span></td><td>85.07<span class="sd">±0.76</span></td><td>50.25<span class="sd">±1.34</span></td><td>72.68<span class="sd">±1.07</span></td><td>60.19<span class="sd">±2.22</span></td><td>41.47<span class="sd">±0.30</span></td><td class="focus-col">69.50<span class="sd">±0.18</span></td></tr>
+                  <tr data-family="std"><th scope="row"><i class="fam-dot std"></i>OPD (Sampled)</th><td data-val="95.07">95.07<span class="sd">±0.37</span></td><td data-val="97.40">97.40<span class="sd">±0.63</span></td><td data-val="77.19">77.19<span class="sd">±4.41</span></td><td data-val="62.81">62.81<span class="sd">±5.49</span></td><td data-val="49.69"><span class="val-second">49.69</span><span class="sd">±4.82</span></td><td data-val="88.26"><span class="val-second">88.26</span><span class="sd">±1.15</span></td><td data-val="71.63">71.63<span class="sd">±0.40</span></td><td data-val="64.55"><span class="val-second">64.55</span><span class="sd">±1.07</span></td><td data-val="59.31">59.31<span class="sd">±1.10</span></td><td data-val="85.91"><span class="val-second">85.91</span><span class="sd">±0.51</span></td><td data-val="49.67">49.67<span class="sd">±0.47</span></td><td data-val="75.00"><span class="val-second">75.00</span><span class="sd">±1.84</span></td><td data-val="62.65">62.65<span class="sd">±2.71</span></td><td data-val="41.34">41.34<span class="sd">±0.26</span></td><td class="focus-col" data-val="70.03">70.03<span class="sd">±0.18</span></td></tr>
+                  <tr data-family="std"><th scope="row"><i class="fam-dot std"></i>OPD (Student Top-K)</th><td data-val="95.22">95.22<span class="sd">±0.41</span></td><td data-val="97.50"><span class="val-second">97.50</span><span class="sd">±0.20</span></td><td data-val="76.98">76.98<span class="sd">±5.38</span></td><td data-val="63.85"><span class="val-best">63.85</span><span class="sd">±6.51</span></td><td data-val="49.48">49.48<span class="sd">±6.73</span></td><td data-val="87.19">87.19<span class="sd">±1.49</span></td><td data-val="70.70">70.70<span class="sd">±1.89</span></td><td data-val="64.57"><span class="val-best">64.57</span><span class="sd">±1.14</span></td><td data-val="61.59"><span class="val-best">61.59</span><span class="sd">±0.75</span></td><td data-val="83.55">83.55<span class="sd">±0.26</span></td><td data-val="50.67"><span class="val-second">50.67</span><span class="sd">±1.66</span></td><td data-val="73.57">73.57<span class="sd">±2.61</span></td><td data-val="63.45">63.45<span class="sd">±1.15</span></td><td data-val="41.54">41.54<span class="sd">±0.30</span></td><td class="focus-col" data-val="69.99">69.99<span class="sd">±0.21</span></td></tr>
+                  <tr data-family="std"><th scope="row"><i class="fam-dot std"></i>OPD (Teacher Top-K)</th><td data-val="95.17">95.17<span class="sd">±0.47</span></td><td data-val="97.35">97.35<span class="sd">±0.50</span></td><td data-val="75.94">75.94<span class="sd">±5.20</span></td><td data-val="61.98">61.98<span class="sd">±5.28</span></td><td data-val="50.83"><span class="val-best">50.83</span><span class="sd">±5.80</span></td><td data-val="87.35">87.35<span class="sd">±3.53</span></td><td data-val="71.76">71.76<span class="sd">±0.40</span></td><td data-val="62.44">62.44<span class="sd">±1.37</span></td><td data-val="59.50">59.50<span class="sd">±2.27</span></td><td data-val="84.57">84.57<span class="sd">±0.53</span></td><td data-val="49.00">49.00<span class="sd">±1.80</span></td><td data-val="73.21">73.21<span class="sd">±1.24</span></td><td data-val="61.83">61.83<span class="sd">±1.31</span></td><td data-val="41.58">41.58<span class="sd">±0.50</span></td><td class="focus-col" data-val="69.46">69.46<span class="sd">±0.22</span></td></tr>
+                  <tr data-family="single"><th scope="row"><i class="fam-dot single"></i>ExOPD</th><td data-val="95.36"><span class="val-best">95.36</span><span class="sd">±0.23</span></td><td data-val="97.25">97.25<span class="sd">±0.41</span></td><td data-val="76.77">76.77<span class="sd">±5.77</span></td><td data-val="62.40">62.40<span class="sd">±4.25</span></td><td data-val="49.48">49.48<span class="sd">±4.33</span></td><td data-val="88.42"><span class="val-best">88.42</span><span class="sd">±2.59</span></td><td data-val="72.35"><span class="val-best">72.35</span><span class="sd">±1.30</span></td><td data-val="63.81">63.81<span class="sd">±0.83</span></td><td data-val="60.55"><span class="val-second">60.55</span><span class="sd">±0.44</span></td><td data-val="83.46">83.46<span class="sd">±0.92</span></td><td data-val="51.17"><span class="val-best">51.17</span><span class="sd">±1.23</span></td><td data-val="76.43"><span class="val-best">76.43</span><span class="sd">±1.01</span></td><td data-val="65.37"><span class="val-second">65.37</span><span class="sd">±0.89</span></td><td data-val="41.60">41.60<span class="sd">±0.39</span></td><td class="focus-col" data-val="70.31"><span class="val-second">70.31</span><span class="sd">±0.17</span></td></tr>
+                  <tr data-family="single"><th scope="row"><i class="fam-dot single"></i>EOPD</th><td data-val="95.24"><span class="val-second">95.24</span><span class="sd">±0.40</span></td><td data-val="97.40">97.40<span class="sd">±0.33</span></td><td data-val="78.85"><span class="val-best">78.85</span><span class="sd">±5.46</span></td><td data-val="63.75"><span class="val-second">63.75</span><span class="sd">±4.77</span></td><td data-val="48.23">48.23<span class="sd">±5.93</span></td><td data-val="87.35">87.35<span class="sd">±1.15</span></td><td data-val="71.96">71.96<span class="sd">±0.94</span></td><td data-val="63.24">63.24<span class="sd">±0.83</span></td><td data-val="60.02">60.02<span class="sd">±0.56</span></td><td data-val="84.89">84.89<span class="sd">±0.80</span></td><td data-val="49.17">49.17<span class="sd">±0.69</span></td><td data-val="73.21">73.21<span class="sd">±1.24</span></td><td data-val="63.19">63.19<span class="sd">±1.02</span></td><td data-val="41.69"><span class="val-second">41.69</span><span class="sd">±0.36</span></td><td class="focus-col" data-val="69.87">69.87<span class="sd">±0.15</span></td></tr>
+                  <tr data-family="single"><th scope="row"><i class="fam-dot single"></i>AOPD</th><td data-val="94.73">94.73<span class="sd">±0.18</span></td><td data-val="97.20">97.20<span class="sd">±0.43</span></td><td data-val="77.50"><span class="val-second">77.50</span><span class="sd">±5.22</span></td><td data-val="63.02">63.02<span class="sd">±5.58</span></td><td data-val="47.71">47.71<span class="sd">±7.69</span></td><td data-val="86.89">86.89<span class="sd">±0.35</span></td><td data-val="70.90">70.90<span class="sd">±1.69</span></td><td data-val="61.90">61.90<span class="sd">±0.70</span></td><td data-val="58.06">58.06<span class="sd">±0.74</span></td><td data-val="84.80">84.80<span class="sd">±1.24</span></td><td data-val="50.58">50.58<span class="sd">±0.88</span></td><td data-val="74.46">74.46<span class="sd">±2.50</span></td><td data-val="60.36">60.36<span class="sd">±1.35</span></td><td data-val="41.53">41.53<span class="sd">±0.43</span></td><td class="focus-col" data-val="69.26">69.26<span class="sd">±0.19</span></td></tr>
+                  <tr data-family="single"><th scope="row"><i class="fam-dot single"></i>vOPD</th><td data-val="94.67">94.67<span class="sd">±0.13</span></td><td data-val="97.30">97.30<span class="sd">±0.62</span></td><td data-val="76.88">76.88<span class="sd">±5.48</span></td><td data-val="62.60">62.60<span class="sd">±5.27</span></td><td data-val="48.75">48.75<span class="sd">±5.97</span></td><td data-val="87.19">87.19<span class="sd">±1.32</span></td><td data-val="71.83">71.83<span class="sd">±0.67</span></td><td data-val="61.65">61.65<span class="sd">±0.48</span></td><td data-val="57.75">57.75<span class="sd">±0.54</span></td><td data-val="86.04"><span class="val-best">86.04</span><span class="sd">±0.61</span></td><td data-val="49.33">49.33<span class="sd">±1.56</span></td><td data-val="72.68">72.68<span class="sd">±1.79</span></td><td data-val="61.36">61.36<span class="sd">±1.32</span></td><td data-val="41.71"><span class="val-best">41.71</span><span class="sd">±0.61</span></td><td class="focus-col" data-val="69.27">69.27<span class="sd">±0.17</span></td></tr>
+                  <tr data-family="mopd"><th scope="row"><i class="fam-dot mopd"></i>Latent-MOPD</th><td data-val="95.02">95.02<span class="sd">±0.24</span></td><td data-val="97.70"><span class="val-best">97.70</span><span class="sd">±0.26</span></td><td data-val="76.88">76.88<span class="sd">±5.28</span></td><td data-val="62.19">62.19<span class="sd">±5.46</span></td><td data-val="48.44">48.44<span class="sd">±5.68</span></td><td data-val="87.04">87.04<span class="sd">±1.44</span></td><td data-val="72.02"><span class="val-second">72.02</span><span class="sd">±1.11</span></td><td data-val="62.13">62.13<span class="sd">±0.77</span></td><td data-val="59.27">59.27<span class="sd">±1.35</span></td><td data-val="86.04"><span class="val-best">86.04</span><span class="sd">±0.78</span></td><td data-val="48.83">48.83<span class="sd">±0.64</span></td><td data-val="73.75">73.75<span class="sd">±2.13</span></td><td data-val="61.63">61.63<span class="sd">±1.75</span></td><td data-val="41.67">41.67<span class="sd">±0.48</span></td><td class="focus-col" data-val="69.47">69.47<span class="sd">±0.18</span></td></tr>
+                  <tr data-family="mopd"><th scope="row"><i class="fam-dot mopd"></i>MOPD-Router</th><td data-val="94.05">94.05<span class="sd">±0.16</span></td><td data-val="95.55">95.55<span class="sd">±0.50</span></td><td data-val="69.17">69.17<span class="sd">±5.42</span></td><td data-val="53.54">53.54<span class="sd">±6.39</span></td><td data-val="43.23">43.23<span class="sd">±6.47</span></td><td data-val="84.15">84.15<span class="sd">±0.50</span></td><td data-val="69.44">69.44<span class="sd">±1.38</span></td><td data-val="60.74">60.74<span class="sd">±1.08</span></td><td data-val="57.94">57.94<span class="sd">±1.18</span></td><td data-val="84.38">84.38<span class="sd">±0.44</span></td><td data-val="38.17">38.17<span class="sd">±0.19</span></td><td data-val="43.57"><span class="val-collapse">43.57</span><span class="sd">±1.17</span></td><td data-val="51.02">51.02<span class="sd">±2.59</span></td><td data-val="29.90"><span class="val-collapse">29.90</span><span class="sd">±0.65</span></td><td class="focus-col" data-val="62.49">62.49<span class="sd">±0.19</span></td></tr>
+                  <tr data-family="mopd"><th scope="row"><i class="fam-dot mopd"></i>TrustMOPD</th><td data-val="95.03">95.03<span class="sd">±0.26</span></td><td data-val="97.35">97.35<span class="sd">±0.19</span></td><td data-val="76.77">76.77<span class="sd">±4.27</span></td><td data-val="63.85"><span class="val-best">63.85</span><span class="sd">±4.87</span></td><td data-val="49.06">49.06<span class="sd">±5.57</span></td><td data-val="87.65">87.65<span class="sd">±1.35</span></td><td data-val="71.83">71.83<span class="sd">±1.38</span></td><td data-val="63.10">63.10<span class="sd">±0.67</span></td><td data-val="59.88">59.88<span class="sd">±0.33</span></td><td data-val="83.46">83.46<span class="sd">±0.82</span></td><td data-val="50.00">50.00<span class="sd">±1.36</span></td><td data-val="68.75">68.75<span class="sd">±1.35</span></td><td data-val="76.87"><span class="val-best">76.87</span><span class="sd">±1.22</span></td><td data-val="41.50">41.50<span class="sd">±0.11</span></td><td class="focus-col best-overall" data-val="70.36"><span class="val-best">70.36</span><span class="sd">±0.16</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-caption-note">
+              <strong>Table 1 (Qwen3.5-4B).</strong> Mean<sub>±SD</sub> at <i>T</i> = 0.4 over 32 seeds on competition math and 4 seeds elsewhere; <strong>Avg.</strong> reports 14-benchmark equal-weight mean<sub>±SE</sub>.
+            </p>
+          </div>
+
+          <!-- Panel 4: Qwen3.5-9B Full 14 Benchmarks -->
+          <div class="explorer-panel" id="res-9b" data-tab-panel="main-results" hidden>
+            <div class="panel-header">
+              <h3>Qwen3.5-9B · Step-300 Results Across All 14 Benchmarks (Table 1)</h3>
+              <span class="panel-hint">OPD (Sampled) leads overall at 72.30%; ExOPD (8th) &amp; TrustMOPD (9th) regress sharply on ALFWorld</span>
+            </div>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Qwen3.5-9B 14-benchmark results">
+              <table class="data-table sortable-table">
+                <thead>
+                  <tr class="group-row">
+                    <th></th><th colspan="5">Mathematics</th><th colspan="4">Code Generation</th><th colspan="2">Instruction Following</th><th colspan="3">Interactive Agents</th><th>Overall</th>
+                  </tr>
+                  <tr class="col-row">
+                    <th>Method</th>
+                    <th class="sortable">GSM8K</th><th class="sortable">MATH500</th><th class="sortable">AIME24</th><th class="sortable">AIME25</th><th class="sortable">HMMT25</th>
+                    <th class="sortable">HumanEval+</th><th class="sortable">MBPP+</th><th class="sortable">LCB-v5</th><th class="sortable">LCB-v6</th>
+                    <th class="sortable">IFEval</th><th class="sortable">IFBench</th>
+                    <th class="sortable">ALFWorld</th><th class="sortable">WebShop</th><th class="sortable">Search-QA</th>
+                    <th class="sortable focus-col">Avg.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="ref-row"><th scope="row">Pretrained</th><td>95.38<span class="sd">±0.06</span></td><td>95.40<span class="sd">±0.16</span></td><td>68.65<span class="sd">±6.16</span></td><td>53.75<span class="sd">±7.17</span></td><td>40.00<span class="sd">±7.13</span></td><td>85.37<span class="sd">±1.11</span></td><td>68.78<span class="sd">±0.75</span></td><td>67.59<span class="sd">±1.23</span></td><td>63.74<span class="sd">±1.45</span></td><td>84.10<span class="sd">±0.89</span></td><td>35.58<span class="sd">±1.52</span></td><td>35.18<span class="sd">±3.80</span></td><td>9.57<span class="sd">±2.87</span></td><td>26.79<span class="sd">±0.15</span></td><td class="focus-col">59.28<span class="sd">±0.25</span></td></tr>
+                  <tr class="ref-row teacher-ref"><th scope="row">Domain Teachers</th><td>96.13<span class="sd">±0.43</span></td><td>97.55<span class="sd">±0.34</span></td><td>74.27<span class="sd">±6.41</span></td><td>54.79<span class="sd">±4.31</span></td><td>42.81<span class="sd">±7.34</span></td><td>89.79<span class="sd">±1.04</span></td><td>76.85<span class="sd">±0.98</span></td><td>74.23<span class="sd">±0.64</span></td><td>70.73<span class="sd">±1.43</span></td><td>90.43<span class="sd">±0.93</span></td><td>51.33<span class="sd">±2.13</span></td><td>62.68<span class="sd">±2.50</span></td><td>80.43<span class="sd">±0.92</span></td><td>47.46<span class="sd">±0.05</span></td><td class="focus-col">72.11<span class="sd">±0.20</span></td></tr>
+                  <tr data-family="std"><th scope="row"><i class="fam-dot std"></i>OPD (Sampled)</th><td data-val="95.92">95.92<span class="sd">±0.35</span></td><td data-val="97.35">97.35<span class="sd">±0.64</span></td><td data-val="75.73"><span class="val-second">75.73</span><span class="sd">±5.88</span></td><td data-val="55.42">55.42<span class="sd">±5.97</span></td><td data-val="45.42"><span class="val-best">45.42</span><span class="sd">±5.79</span></td><td data-val="88.11">88.11<span class="sd">±1.53</span></td><td data-val="76.32"><span class="val-second">76.32</span><span class="sd">±1.50</span></td><td data-val="74.26"><span class="val-second">74.26</span><span class="sd">±0.85</span></td><td data-val="69.72">69.72<span class="sd">±0.23</span></td><td data-val="90.34">90.34<span class="sd">±0.97</span></td><td data-val="52.25">52.25<span class="sd">±0.99</span></td><td data-val="60.71">60.71<span class="sd">±1.54</span></td><td data-val="83.31"><span class="val-best">83.31</span><span class="sd">±1.83</span></td><td data-val="47.35">47.35<span class="sd">±0.37</span></td><td class="focus-col best-overall" data-val="72.30"><span class="val-best">72.30</span><span class="sd">±0.18</span></td></tr>
+                  <tr data-family="std"><th scope="row"><i class="fam-dot std"></i>OPD (Student Top-K)</th><td data-val="95.77">95.77<span class="sd">±0.42</span></td><td data-val="97.35">97.35<span class="sd">±0.38</span></td><td data-val="75.94"><span class="val-best">75.94</span><span class="sd">±4.99</span></td><td data-val="54.90">54.90<span class="sd">±5.55</span></td><td data-val="41.67">41.67<span class="sd">±7.03</span></td><td data-val="87.96">87.96<span class="sd">±1.89</span></td><td data-val="74.80">74.80<span class="sd">±1.02</span></td><td data-val="73.44">73.44<span class="sd">±0.48</span></td><td data-val="69.69">69.69<span class="sd">±0.46</span></td><td data-val="89.05">89.05<span class="sd">±0.95</span></td><td data-val="52.42">52.42<span class="sd">±1.73</span></td><td data-val="60.18">60.18<span class="sd">±3.88</span></td><td data-val="77.92">77.92<span class="sd">±0.58</span></td><td data-val="47.05">47.05<span class="sd">±0.25</span></td><td class="focus-col" data-val="71.29">71.29<span class="sd">±0.22</span></td></tr>
+                  <tr data-family="std"><th scope="row"><i class="fam-dot std"></i>OPD (Teacher Top-K)</th><td data-val="96.04"><span class="val-second">96.04</span><span class="sd">±0.25</span></td><td data-val="97.55"><span class="val-best">97.55</span><span class="sd">±0.25</span></td><td data-val="75.10">75.10<span class="sd">±4.71</span></td><td data-val="55.62">55.62<span class="sd">±5.58</span></td><td data-val="42.29">42.29<span class="sd">±7.00</span></td><td data-val="87.35">87.35<span class="sd">±1.35</span></td><td data-val="75.27">75.27<span class="sd">±0.76</span></td><td data-val="74.09">74.09<span class="sd">±1.75</span></td><td data-val="70.31"><span class="val-second">70.31</span><span class="sd">±0.96</span></td><td data-val="89.00">89.00<span class="sd">±0.49</span></td><td data-val="53.33">53.33<span class="sd">±2.02</span></td><td data-val="60.89">60.89<span class="sd">±1.07</span></td><td data-val="77.95">77.95<span class="sd">±0.99</span></td><td data-val="47.45"><span class="val-second">47.45</span><span class="sd">±0.28</span></td><td class="focus-col" data-val="71.59">71.59<span class="sd">±0.18</span></td></tr>
+                  <tr data-family="single"><th scope="row"><i class="fam-dot single"></i>ExOPD</th><td data-val="96.23"><span class="val-best">96.23</span><span class="sd">±0.36</span></td><td data-val="96.90">96.90<span class="sd">±0.35</span></td><td data-val="72.40">72.40<span class="sd">±4.50</span></td><td data-val="52.60">52.60<span class="sd">±4.12</span></td><td data-val="39.79">39.79<span class="sd">±5.74</span></td><td data-val="86.58">86.58<span class="sd">±0.86</span></td><td data-val="75.73">75.73<span class="sd">±1.68</span></td><td data-val="74.89"><span class="val-best">74.89</span><span class="sd">±0.61</span></td><td data-val="70.50"><span class="val-best">70.50</span><span class="sd">±0.61</span></td><td data-val="89.46">89.46<span class="sd">±0.30</span></td><td data-val="50.50">50.50<span class="sd">±0.96</span></td><td data-val="44.64"><span class="val-collapse">44.64</span><span class="sd">±1.70</span></td><td data-val="77.72">77.72<span class="sd">±0.65</span></td><td data-val="46.78">46.78<span class="sd">±0.40</span></td><td class="focus-col" data-val="69.62">69.62<span class="sd">±0.15</span></td></tr>
+                  <tr data-family="single"><th scope="row"><i class="fam-dot single"></i>EOPD</th><td data-val="96.04"><span class="val-second">96.04</span><span class="sd">±0.25</span></td><td data-val="97.25">97.25<span class="sd">±0.50</span></td><td data-val="73.12">73.12<span class="sd">±5.15</span></td><td data-val="55.94">55.94<span class="sd">±5.60</span></td><td data-val="42.29">42.29<span class="sd">±6.07</span></td><td data-val="87.19">87.19<span class="sd">±1.32</span></td><td data-val="75.86">75.86<span class="sd">±0.55</span></td><td data-val="73.04">73.04<span class="sd">±1.56</span></td><td data-val="69.41">69.41<span class="sd">±1.59</span></td><td data-val="89.23">89.23<span class="sd">±0.46</span></td><td data-val="53.08">53.08<span class="sd">±2.23</span></td><td data-val="61.43">61.43<span class="sd">±1.17</span></td><td data-val="80.01"><span class="val-second">80.01</span><span class="sd">±1.78</span></td><td data-val="46.13">46.13<span class="sd">±0.24</span></td><td class="focus-col" data-val="71.43">71.43<span class="sd">±0.19</span></td></tr>
+                  <tr data-family="single"><th scope="row"><i class="fam-dot single"></i>AOPD</th><td data-val="96.02">96.02<span class="sd">±0.04</span></td><td data-val="97.35">97.35<span class="sd">±0.55</span></td><td data-val="74.58">74.58<span class="sd">±5.97</span></td><td data-val="54.90">54.90<span class="sd">±5.49</span></td><td data-val="42.50">42.50<span class="sd">±6.50</span></td><td data-val="88.42"><span class="val-second">88.42</span><span class="sd">±0.70</span></td><td data-val="75.59">75.59<span class="sd">±0.93</span></td><td data-val="73.67">73.67<span class="sd">±0.62</span></td><td data-val="70.31"><span class="val-second">70.31</span><span class="sd">±0.45</span></td><td data-val="89.88">89.88<span class="sd">±0.41</span></td><td data-val="55.42"><span class="val-second">55.42</span><span class="sd">±2.91</span></td><td data-val="62.68"><span class="val-second">62.68</span><span class="sd">±0.68</span></td><td data-val="79.99">79.99<span class="sd">±0.78</span></td><td data-val="46.58">46.58<span class="sd">±0.33</span></td><td class="focus-col" data-val="71.99"><span class="val-second">71.99</span><span class="sd">±0.18</span></td></tr>
+                  <tr data-family="single"><th scope="row"><i class="fam-dot single"></i>vOPD</th><td data-val="95.77">95.77<span class="sd">±0.29</span></td><td data-val="97.45"><span class="val-second">97.45</span><span class="sd">±0.57</span></td><td data-val="74.06">74.06<span class="sd">±7.42</span></td><td data-val="55.42">55.42<span class="sd">±4.77</span></td><td data-val="43.12">43.12<span class="sd">±5.74</span></td><td data-val="89.33"><span class="val-best">89.33</span><span class="sd">±1.17</span></td><td data-val="75.66">75.66<span class="sd">±0.37</span></td><td data-val="73.55">73.55<span class="sd">±0.76</span></td><td data-val="69.24">69.24<span class="sd">±0.90</span></td><td data-val="90.76"><span class="val-best">90.76</span><span class="sd">±0.26</span></td><td data-val="53.17">53.17<span class="sd">±1.11</span></td><td data-val="60.18">60.18<span class="sd">±3.56</span></td><td data-val="74.38">74.38<span class="sd">±1.67</span></td><td data-val="46.58">46.58<span class="sd">±0.42</span></td><td class="focus-col" data-val="71.33">71.33<span class="sd">±0.21</span></td></tr>
+                  <tr data-family="mopd"><th scope="row"><i class="fam-dot mopd"></i>Latent-MOPD</th><td data-val="96.00">96.00<span class="sd">±0.21</span></td><td data-val="97.10">97.10<span class="sd">±0.62</span></td><td data-val="74.17">74.17<span class="sd">±5.68</span></td><td data-val="56.25"><span class="val-second">56.25</span><span class="sd">±5.27</span></td><td data-val="42.40">42.40<span class="sd">±5.57</span></td><td data-val="86.28">86.28<span class="sd">±0.35</span></td><td data-val="75.00">75.00<span class="sd">±1.19</span></td><td data-val="72.42">72.42<span class="sd">±0.38</span></td><td data-val="69.36">69.36<span class="sd">±0.62</span></td><td data-val="90.39"><span class="val-second">90.39</span><span class="sd">±0.69</span></td><td data-val="56.25"><span class="val-best">56.25</span><span class="sd">±1.87</span></td><td data-val="63.39"><span class="val-best">63.39</span><span class="sd">±2.13</span></td><td data-val="79.57">79.57<span class="sd">±1.00</span></td><td data-val="47.51"><span class="val-best">47.51</span><span class="sd">±0.39</span></td><td class="focus-col" data-val="71.86">71.86<span class="sd">±0.17</span></td></tr>
+                  <tr data-family="mopd"><th scope="row"><i class="fam-dot mopd"></i>MOPD-Router</th><td data-val="95.26">95.26<span class="sd">±0.27</span></td><td data-val="97.10">97.10<span class="sd">±0.35</span></td><td data-val="75.31">75.31<span class="sd">±5.48</span></td><td data-val="56.56"><span class="val-best">56.56</span><span class="sd">±7.16</span></td><td data-val="44.06"><span class="val-second">44.06</span><span class="sd">±6.09</span></td><td data-val="87.19">87.19<span class="sd">±0.50</span></td><td data-val="74.87">74.87<span class="sd">±0.99</span></td><td data-val="71.45">71.45<span class="sd">±1.19</span></td><td data-val="68.08">68.08<span class="sd">±0.54</span></td><td data-val="86.88">86.88<span class="sd">±0.69</span></td><td data-val="40.67">40.67<span class="sd">±0.27</span></td><td data-val="37.50"><span class="val-collapse">37.50</span><span class="sd">±0.92</span></td><td data-val="33.88"><span class="val-collapse">33.88</span><span class="sd">±1.41</span></td><td data-val="43.33">43.33<span class="sd">±0.25</span></td><td class="focus-col" data-val="65.15">65.15<span class="sd">±0.17</span></td></tr>
+                  <tr data-family="mopd"><th scope="row"><i class="fam-dot mopd"></i>TrustMOPD</th><td data-val="96.02">96.02<span class="sd">±0.20</span></td><td data-val="96.90">96.90<span class="sd">±0.26</span></td><td data-val="75.00">75.00<span class="sd">±4.71</span></td><td data-val="54.58">54.58<span class="sd">±5.60</span></td><td data-val="41.88">41.88<span class="sd">±6.93</span></td><td data-val="88.26">88.26<span class="sd">±1.44</span></td><td data-val="76.72"><span class="val-best">76.72</span><span class="sd">±0.57</span></td><td data-val="73.15">73.15<span class="sd">±0.57</span></td><td data-val="70.00">70.00<span class="sd">±0.75</span></td><td data-val="90.06">90.06<span class="sd">±0.79</span></td><td data-val="54.50">54.50<span class="sd">±1.37</span></td><td data-val="26.25"><span class="val-collapse">26.25</span><span class="sd">±1.35</span></td><td data-val="77.25">77.25<span class="sd">±0.88</span></td><td data-val="46.44">46.44<span class="sd">±0.18</span></td><td class="focus-col" data-val="69.07">69.07<span class="sd">±0.16</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-caption-note">
+              <strong>Table 1 (Qwen3.5-9B).</strong> Notice scale-dependent rank inversions: ExOPD drops from 1st (2B) and 2nd (4B) to 8th (9B), while TrustMOPD drops from 1st (4B) to 9th (9B) due to ALFWorld offline-calibration drift (26.25%, below the 35.18% pretrained base).
+            </p>
+          </div>
+
+          <!-- Panel 5 (Appendix B.1): Three-Scale Equal Mean (Table S8 + Cost Ratio) -->
+          <div class="explorer-panel" id="res-3scale" data-tab-panel="main-results" hidden>
+            <div class="panel-header">
+              <h3>Appendix Table S8 · Three-Scale Equal Mean (Qwen3.5-2B / 4B / 9B) at Step 300</h3>
+              <span class="panel-hint">Click any numeric column header to sort methods ↓↑ · Indigo bold = 1st, underline = 2nd</span>
+            </div>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Three-scale equal mean results table">
+              <table class="data-table sortable-table">
+                <thead>
+                  <tr class="group-row">
+                    <th></th>
+                    <th colspan="6">Per-Domain Scores (%)</th>
+                    <th colspan="4">Grouped &amp; Overall Averages (%)</th>
+                    <th>Compute</th>
+                  </tr>
+                  <tr class="col-row">
+                    <th>Method</th>
+                    <th class="sortable">Math (5)</th>
+                    <th class="sortable">Code (4)</th>
+                    <th class="sortable">IF (2)</th>
+                    <th class="sortable">ALFWorld</th>
+                    <th class="sortable">WebShop</th>
+                    <th class="sortable">Search-QA</th>
+                    <th class="sortable">ST-11</th>
+                    <th class="sortable">Agent-3</th>
+                    <th class="sortable">Avg-6</th>
+                    <th class="sortable focus-col">Avg-14</th>
+                    <th class="sortable">Train Cost</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="ref-row">
+                    <th scope="row">Pretrained</th>
+                    <td>57.85<span class="sd">±0.22</span></td><td>55.32<span class="sd">±0.15</span></td><td>53.63<span class="sd">±0.26</span></td><td>26.90<span class="sd">±0.69</span></td><td>7.65<span class="sd">±0.59</span></td><td>21.36<span class="sd">±0.11</span></td><td>56.16<span class="sd">±0.12</span></td><td>18.64<span class="sd">±0.30</span></td><td>37.12<span class="sd">±0.16</span></td><td class="focus-col">48.12<span class="sd">±0.12</span></td><td>—</td>
+                  </tr>
+                  <tr class="ref-row teacher-ref">
+                    <th scope="row">Domain Teachers</th>
+                    <td>68.53<span class="sd">±0.20</span></td><td>64.40<span class="sd">±0.25</span></td><td>67.23<span class="sd">±0.30</span></td><td>56.49<span class="sd">±0.55</span></td><td>74.03<span class="sd">±0.43</span></td><td>40.34<span class="sd">±0.05</span></td><td>66.79<span class="sd">±0.14</span></td><td>56.95<span class="sd">±0.23</span></td><td>61.84<span class="sd">±0.14</span></td><td class="focus-col">64.68<span class="sd">±0.12</span></td><td>—</td>
+                  </tr>
+                  <tr data-family="std">
+                    <th scope="row"><i class="fam-dot std"></i>OPD (Sampled)</th>
+                    <td data-val="68.97"><span class="val-best">68.97</span><span class="sd">±0.19</span></td><td data-val="63.90"><span class="val-second">63.90</span><span class="sd">±0.15</span></td><td data-val="66.15">66.15<span class="sd">±0.17</span></td><td data-val="56.84"><span class="val-second">56.84</span><span class="sd">±0.43</span></td><td data-val="72.57">72.57<span class="sd">±0.58</span></td><td data-val="40.16">40.16<span class="sd">±0.08</span></td><td data-val="66.61"><span class="val-second">66.61</span><span class="sd">±0.11</span></td><td data-val="56.52"><span class="val-second">56.52</span><span class="sd">±0.24</span></td><td data-val="61.43"><span class="val-second">61.43</span><span class="sd">±0.13</span></td><td class="focus-col" data-val="64.45"><span class="val-second">64.45</span><span class="sd">±0.10</span></td><td data-val="1.00">1.00×</td>
+                  </tr>
+                  <tr data-family="std">
+                    <th scope="row"><i class="fam-dot std"></i>OPD (Student Top-K)</th>
+                    <td data-val="68.91"><span class="val-second">68.91</span><span class="sd">±0.21</span></td><td data-val="63.74">63.74<span class="sd">±0.18</span></td><td data-val="66.91">66.91<span class="sd">±0.25</span></td><td data-val="55.24">55.24<span class="sd">±0.82</span></td><td data-val="74.35"><span class="val-second">74.35</span><span class="sd">±0.29</span></td><td data-val="40.37">40.37<span class="sd">±0.07</span></td><td data-val="66.66"><span class="val-best">66.66</span><span class="sd">±0.12</span></td><td data-val="56.65"><span class="val-best">56.65</span><span class="sd">±0.29</span></td><td data-val="61.59"><span class="val-best">61.59</span><span class="sd">±0.16</span></td><td class="focus-col best-overall" data-val="64.52"><span class="val-best">64.52</span><span class="sd">±0.12</span></td><td data-val="1.00">1.00×</td>
+                  </tr>
+                  <tr data-family="std">
+                    <th scope="row"><i class="fam-dot std"></i>OPD (Teacher Top-K)</th>
+                    <td data-val="68.68">68.68<span class="sd">±0.21</span></td><td data-val="63.62">63.62<span class="sd">±0.24</span></td><td data-val="66.98"><span class="val-second">66.98</span><span class="sd">±0.26</span></td><td data-val="56.61">56.61<span class="sd">±0.37</span></td><td data-val="73.06">73.06<span class="sd">±0.30</span></td><td data-val="33.76">33.76<span class="sd">±0.10</span></td><td data-val="66.53">66.53<span class="sd">±0.14</span></td><td data-val="54.47">54.47<span class="sd">±0.16</span></td><td data-val="60.45">60.45<span class="sd">±0.11</span></td><td class="focus-col" data-val="63.95">63.95<span class="sd">±0.11</span></td><td data-val="1.00">1.00×</td>
+                  </tr>
+                  <tr data-family="single">
+                    <th scope="row"><i class="fam-dot single"></i>ExOPD</th>
+                    <td data-val="68.65">68.65<span class="sd">±0.18</span></td><td data-val="64.13"><span class="val-best">64.13</span><span class="sd">±0.21</span></td><td data-val="65.80">65.80<span class="sd">±0.22</span></td><td data-val="52.32">52.32<span class="sd">±0.42</span></td><td data-val="74.45"><span class="val-best">74.45</span><span class="sd">±0.20</span></td><td data-val="40.12">40.12<span class="sd">±0.10</span></td><td data-val="66.49">66.49<span class="sd">±0.12</span></td><td data-val="55.63">55.63<span class="sd">±0.16</span></td><td data-val="60.91">60.91<span class="sd">±0.10</span></td><td class="focus-col" data-val="64.16">64.16<span class="sd">±0.10</span></td><td data-val="1.08">1.08×</td>
+                  </tr>
+                  <tr data-family="single">
+                    <th scope="row"><i class="fam-dot single"></i>EOPD</th>
+                    <td data-val="68.87">68.87<span class="sd">±0.20</span></td><td data-val="63.81">63.81<span class="sd">±0.15</span></td><td data-val="66.00">66.00<span class="sd">±0.23</span></td><td data-val="56.01">56.01<span class="sd">±0.42</span></td><td data-val="47.73">47.73<span class="sd">±0.34</span></td><td data-val="40.39"><span class="val-second">40.39</span><span class="sd">±0.09</span></td><td data-val="66.51">66.51<span class="sd">±0.11</span></td><td data-val="48.05">48.05<span class="sd">±0.18</span></td><td data-val="57.14">57.14<span class="sd">±0.11</span></td><td class="focus-col" data-val="62.55">62.55<span class="sd">±0.10</span></td><td data-val="1.00">1.00×</td>
+                  </tr>
+                  <tr data-family="single">
+                    <th scope="row"><i class="fam-dot single"></i>AOPD</th>
+                    <td data-val="68.52">68.52<span class="sd">±0.21</span></td><td data-val="63.10">63.10<span class="sd">±0.15</span></td><td data-val="67.82"><span class="val-best">67.82</span><span class="sd">±0.29</span></td><td data-val="56.01">56.01<span class="sd">±0.51</span></td><td data-val="66.35">66.35<span class="sd">±0.40</span></td><td data-val="40.13">40.13<span class="sd">±0.09</span></td><td data-val="66.42">66.42<span class="sd">±0.12</span></td><td data-val="54.16">54.16<span class="sd">±0.22</span></td><td data-val="60.32">60.32<span class="sd">±0.13</span></td><td class="focus-col" data-val="63.79">63.79<span class="sd">±0.11</span></td><td data-val="1.04">1.04×</td>
+                  </tr>
+                  <tr data-family="single">
+                    <th scope="row"><i class="fam-dot single"></i>vOPD</th>
+                    <td data-val="68.61">68.61<span class="sd">±0.21</span></td><td data-val="63.81">63.81<span class="sd">±0.16</span></td><td data-val="66.09">66.09<span class="sd">±0.18</span></td><td data-val="55.71">55.71<span class="sd">±0.66</span></td><td data-val="45.25">45.25<span class="sd">±0.36</span></td><td data-val="40.18">40.18<span class="sd">±0.13</span></td><td data-val="66.41">66.41<span class="sd">±0.12</span></td><td data-val="47.05">47.05<span class="sd">±0.25</span></td><td data-val="56.61">56.61<span class="sd">±0.14</span></td><td class="focus-col" data-val="62.26">62.26<span class="sd">±0.11</span></td><td data-val="1.02">1.02×</td>
+                  </tr>
+                  <tr data-family="mopd">
+                    <th scope="row"><i class="fam-dot mopd"></i>Latent-MOPD</th>
+                    <td data-val="68.66">68.66<span class="sd">±0.20</span></td><td data-val="63.49">63.49<span class="sd">±0.14</span></td><td data-val="66.57">66.57<span class="sd">±0.27</span></td><td data-val="57.62"><span class="val-best">57.62</span><span class="sd">±0.60</span></td><td data-val="56.58">56.58<span class="sd">±0.61</span></td><td data-val="40.84"><span class="val-best">40.84</span><span class="sd">±0.11</span></td><td data-val="66.40">66.40<span class="sd">±0.11</span></td><td data-val="51.68">51.68<span class="sd">±0.29</span></td><td data-val="58.96">58.96<span class="sd">±0.16</span></td><td class="focus-col" data-val="63.25">63.25<span class="sd">±0.11</span></td><td data-val="1.07">1.07×</td>
+                  </tr>
+                  <tr data-family="mopd">
+                    <th scope="row"><i class="fam-dot mopd"></i>MOPD-Router</th>
+                    <td data-val="64.96">64.96<span class="sd">±0.21</span></td><td data-val="61.60">61.60<span class="sd">±0.19</span></td><td data-val="59.22">59.22<span class="sd">±0.21</span></td><td data-val="31.67"><span class="val-collapse">31.67</span><span class="sd">±0.29</span></td><td data-val="54.84">54.84<span class="sd">±0.51</span></td><td data-val="35.14">35.14<span class="sd">±0.14</span></td><td data-val="62.70">62.70<span class="sd">±0.12</span></td><td data-val="40.55"><span class="val-collapse">40.55</span><span class="sd">±0.20</span></td><td data-val="51.24">51.24<span class="sd">±0.12</span></td><td class="focus-col" data-val="57.95">57.95<span class="sd">±0.11</span></td><td data-val="1.65"><span class="val-collapse">1.65×</span></td>
+                  </tr>
+                  <tr data-family="mopd">
+                    <th scope="row"><i class="fam-dot mopd"></i>TrustMOPD</th>
+                    <td data-val="68.32">68.32<span class="sd">±0.20</span></td><td data-val="63.84">63.84<span class="sd">±0.14</span></td><td data-val="66.98"><span class="val-second">66.98</span><span class="sd">±0.22</span></td><td data-val="38.87"><span class="val-collapse">38.87</span><span class="sd">±0.47</span></td><td data-val="72.15">72.15<span class="sd">±0.32</span></td><td data-val="40.04">40.04<span class="sd">±0.04</span></td><td data-val="66.45">66.45<span class="sd">±0.11</span></td><td data-val="50.35">50.35<span class="sd">±0.19</span></td><td data-val="58.37">58.37<span class="sd">±0.11</span></td><td class="focus-col" data-val="63.00">63.00<span class="sd">±0.10</span></td><td data-val="1.58"><span class="val-collapse">1.58×</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-caption-note">
+              <strong>Appendix Table S8 &amp; Fig. 4 summary.</strong> Equal-weight averages across Qwen3.5-2B, 4B, and 9B (mean<sub>±SE</sub>). <strong>ST-11</strong> averages the 11 single-turn benchmarks; <strong>Agent-3</strong> averages ALFWorld, WebShop, and Search-QA; <strong>Avg-6</strong> weights all 6 domains equally; <strong>Avg-14</strong> weights all 14 benchmarks equally. <strong>Train Cost</strong> reports mean per-scale training TPU-hour ratio relative to OPD (Sampled).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 03: DYNAMICS, STABILITY & COST ==================== -->
+    <section class="section indigo-tinted" id="dynamics" aria-labelledby="dynamics-title">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow">03 / Convergence Speed, Multi-Domain Stability &amp; Compute Cost</p>
+          <h2 id="dynamics-title">Endpoints Conceal Early Speed, Mid-Run Collapse, and Routing Overhead</h2>
+          <p class="section-lead">
+            Tracking all 15 checkpoints (steps 20–300, 450 full-suite evaluations) alongside stage-level TPU-hours reveals why step-300 scores alone cannot guide practical MOPD deployment.
+          </p>
+        </div>
+
+        <div class="insights-trio">
+          <article class="mini-insight">
+            <h3>Early Speed ≠ Final Rank</h3>
+            <p>
+              <strong>AOPD</strong> achieves the highest 3-scale trajectory AUC (<strong>62.60%</strong>) despite finishing 5th at step 300 — beating OPD (Sampled) at step 60 by +6.82 pp (2B) and +5.92 pp (9B). Most competitive methods come within 1 point of final accuracy by steps 120–160.
+            </p>
+          </article>
+          <article class="mini-insight">
+            <h3>Cyclic Multi-Domain Regressions</h3>
+            <p>
+              At 2B, 7 of 10 runs suffer a single-task peak-to-final drop &gt;10 pp. <strong>Latent-MOPD</strong> leads all 2B runs at step 280 (52.38%) before dropping −4.87 pp in the final 20 steps, while <strong>2B EOPD</strong> falls −5.61 pp from its step-200 peak.
+            </p>
+          </article>
+          <article class="mini-insight">
+            <h3>6-Teacher Routing Overhead</h3>
+            <p>
+              Querying all six teachers per token expands teacher forward passes from <strong>5%–12%</strong> to <strong>23%–39%</strong> of runtime (1.27×–1.94× total TPU-hours). Under an equal TPU-hour budget matched to OPD (Sampled), 4B/9B routing runs finish only 140–160 steps and trail standard OPD.
+            </p>
+          </article>
+        </div>
+
+        <!-- Tabbed Dynamics & Cost Explorer (Main Paper Table 2 & Fig. 2 first, Appendix after) -->
+        <div class="explorer-card">
+          <div class="explorer-toolbar">
+            <div class="tab-group" role="tablist" aria-label="Dynamics and compute figures" data-tab-group="dynamics-tabs">
+              <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab-target="dyn-table2">Table 2 · 15-Checkpoint Matrix</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-target="dyn-fig2">Fig. 2 · Trajectories &amp; Cost</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-target="dyn-rank">Fig. S3 · AUC vs. Rank Shift</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-target="dyn-budget">Table S10 · Equal-Compute Budget</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-target="dyn-stage">Fig. S1 · Stage TPU-Hours</button>
+            </div>
+          </div>
+
+          <!-- Dyn Panel 1 (Main Paper): Table 2 High-DPI Image -->
+          <div class="explorer-panel" id="dyn-table2" data-tab-panel="dynamics-tabs">
+            <div class="panel-header">
+              <h3>Table 2 · 14-Benchmark Equal-Weight Trajectory Across All 15 Checkpoints (Steps 20–300 &amp; AUC)</h3>
+              <span class="panel-hint">450 full-suite evaluations · Click table image to enlarge</span>
+            </div>
+            <a class="figure-link" href="static/images/table2_trajectory.png" data-zoom data-title="Table 2 · 15-Checkpoint Trajectory Matrix (Steps 20–300 &amp; AUC)" data-caption="Table 2 from the paper: Trajectory of the 14-benchmark equal-weight average across all 15 checkpoints from step 20 to step 300 (450 full-suite evaluations)." aria-label="Enlarge Table 2 image">
+              <img src="static/images/table2_trajectory.png" width="5591" height="4374" loading="lazy" alt="Table 2 rendered from the paper showing 14-benchmark average from step 20 to step 300 and AUC across Qwen3.5-2B, 4B, and 9B.">
+              <span class="zoom-hint" aria-hidden="true">Click to enlarge ↗</span>
+            </a>
+            <p class="table-caption-note">
+              <strong>Table 2.</strong> Spans 450 full-suite evaluations across steps 20–300 (8 rollout seeds on competition math and 1 seed elsewhere). <strong>AUC</strong> reports the mean score across all 15 checkpoints; model headers list multi-seed <em>Pretrained</em> and <em>Domain Teachers</em> references from Table 1.
+            </p>
+          </div>
+
+          <!-- Dyn Panel 2 (Main Paper): Figure 2 -->
+          <div class="explorer-panel" id="dyn-fig2" data-tab-panel="dynamics-tabs" hidden>
+            <figure class="paper-figure" style="border:0;box-shadow:none;padding:4px;">
+              <a class="figure-link" href="static/images/convergence_and_cost.png" data-zoom data-title="Figure 2 · Training Trajectories and Compute Cost (2B, 4B, 9B)" data-pdf="static/pdfs/convergence_and_cost.pdf" data-caption="Figure 2. (a) Evolution of the 14-benchmark equal-weight average across all 15 checkpoints from step 0 (pretrained) to step 300. (b) Final step-300 accuracy versus measured training cost in TPU-hours." aria-label="Enlarge Figure 2">
+                <img src="static/images/convergence_and_cost.png" width="6400" height="2678" loading="lazy" alt="Figure 2: Top row shows 14-benchmark trajectories from step 0 to 300 across Qwen3.5-2B, 4B, and 9B; bottom row scatters final step-300 accuracy against measured training TPU-hours.">
+                <span class="zoom-hint" aria-hidden="true">Click to enlarge ↗</span>
+              </a>
+              <figcaption>
+                <span><strong>Figure 2.</strong> <strong>(a)</strong> Evolution of the 14-benchmark average across all 15 checkpoints (dashed line = specialist teacher composite). <strong>(b)</strong> Final step-300 accuracy vs. measured training TPU-hours (88.7, 152.2, and 206.1 TPU-hours for OPD (Sampled) across scales).</span>
+                <span class="fig-actions">
+                  <a href="static/images/convergence_and_cost.png" target="_blank" rel="noopener">Full PNG ↗</a>
+                  <a href="static/pdfs/convergence_and_cost.pdf" target="_blank" rel="noopener">Vector PDF ↗</a>
+                </span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <!-- Dyn Panel 3 (Appendix D.1): Figure S3 Rank Shift -->
+          <div class="explorer-panel" id="dyn-rank" data-tab-panel="dynamics-tabs" hidden>
+            <figure class="paper-figure" style="border:0;box-shadow:none;padding:4px;">
+              <a class="figure-link" href="static/images/rank_flow.png" data-zoom data-title="Appendix Figure S3 · Three-Scale Mean Trajectory and AUC vs. Final Rank Shift" data-pdf="static/pdfs/rank_flow.pdf" data-caption="Figure S3. (a) Three-scale mean 14-benchmark trajectories from step 0 to step 300. (b) Slopegraph comparing 15-checkpoint trajectory AUC ranking against final step-300 multi-seed ranking." aria-label="Enlarge Figure S3">
+                <img src="static/images/rank_flow.png" width="6400" height="2415" loading="lazy" alt="Figure S3: Left panel plots 3-scale mean 14-benchmark trajectories; right panel shows rank shifts from Trajectory AUC (#1 AOPD 62.60%, #2 Teacher Top-K 62.36%, #7 OPD Sampled 61.63%) to Final Step-300 (#1 Student Top-K 64.52%, #2 OPD Sampled 64.45%).">
+                <span class="zoom-hint" aria-hidden="true">Click to enlarge ↗</span>
+              </a>
+              <figcaption>
+                <span><strong>Appendix Figure S3.</strong> Aggregate 3-scale learning curves and rank shifts between 15-checkpoint trajectory AUC (#1 AOPD at 62.60%) and final step-300 accuracy (#1 OPD (Student Top-K) at 64.52%, #2 OPD (Sampled) at 64.45%).</span>
+                <span class="fig-actions">
+                  <a href="static/images/rank_flow.png" target="_blank" rel="noopener">Full PNG ↗</a>
+                  <a href="static/pdfs/rank_flow.pdf" target="_blank" rel="noopener">Vector PDF ↗</a>
+                </span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <!-- Dyn Panel 4 (Appendix C.2): Equal-Compute Budget Comparison (Table S10) -->
+          <div class="explorer-panel" id="dyn-budget" data-tab-panel="dynamics-tabs" hidden>
+            <div class="panel-header">
+              <h3>Appendix Table S10 · Equal Training TPU-Hour Budget Comparison Matched to OPD (Sampled)</h3>
+              <span class="panel-hint">Budgets: 88.7 TPU-h (2B) · 152.2 TPU-h (4B) · 206.1 TPU-h (9B)</span>
+            </div>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Equal training TPU-hour budget comparison">
+              <table class="data-table sortable-table">
+                <thead>
+                  <tr class="group-row">
+                    <th></th><th colspan="3">Qwen3.5-2B (Budget 88.7 TPU-h)</th><th colspan="3">Qwen3.5-4B (Budget 152.2 TPU-h)</th><th colspan="3">Qwen3.5-9B (Budget 206.1 TPU-h)</th>
+                  </tr>
+                  <tr class="col-row">
+                    <th>Method</th>
+                    <th class="sortable">Full Cost</th><th class="sortable">Step@B</th><th class="sortable focus-col">Avg@Budget</th>
+                    <th class="sortable">Full Cost</th><th class="sortable">Step@B</th><th class="sortable focus-col">Avg@Budget</th>
+                    <th class="sortable">Full Cost</th><th class="sortable">Step@B</th><th class="sortable focus-col">Avg@Budget</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">OPD (Sampled)</th><td data-val="1.00">1.00× (88.7h)</td><td data-val="300">300</td><td class="focus-col" data-val="50.85">50.85</td><td data-val="1.00">1.00× (152.2h)</td><td data-val="300">300</td><td class="focus-col" data-val="69.64">69.64</td><td data-val="1.00">1.00× (206.1h)</td><td data-val="300">300</td><td class="focus-col" data-val="71.98">71.98</td></tr>
+                  <tr><th scope="row">OPD (Student Top-K)</th><td data-val="0.98">0.98× (87.1h)</td><td data-val="300">300</td><td class="focus-col" data-val="51.58">51.58</td><td data-val="1.03">1.03× (156.8h)</td><td data-val="280">280</td><td class="focus-col" data-val="69.86">69.86</td><td data-val="1.00">1.00× (206.4h)</td><td data-val="280">280</td><td class="focus-col" data-val="71.33">71.33</td></tr>
+                  <tr><th scope="row">OPD (Teacher Top-K)</th><td data-val="0.98">0.98× (87.2h)</td><td data-val="300">300</td><td class="focus-col" data-val="50.88">50.88</td><td data-val="1.01">1.01× (154.4h)</td><td data-val="280">280</td><td class="focus-col" data-val="69.69">69.69</td><td data-val="1.01">1.01× (208.2h)</td><td data-val="280">280</td><td class="focus-col" data-val="72.05"><span class="val-second">72.05</span></td></tr>
+                  <tr><th scope="row">ExOPD</th><td data-val="0.99">0.99× (87.6h)</td><td data-val="300">300</td><td class="focus-col best-overall" data-val="52.73"><span class="val-best">52.73</span></td><td data-val="1.18">1.18× (179.4h)</td><td data-val="240">240</td><td class="focus-col" data-val="69.31">69.31</td><td data-val="1.07">1.07× (219.8h)</td><td data-val="280">280</td><td class="focus-col" data-val="71.17">71.17</td></tr>
+                  <tr><th scope="row">EOPD</th><td data-val="0.97">0.97× (85.7h)</td><td data-val="300">300</td><td class="focus-col" data-val="46.37">46.37</td><td data-val="1.04">1.04× (158.8h)</td><td data-val="280">280</td><td class="focus-col" data-val="69.29">69.29</td><td data-val="0.98">0.98× (202.2h)</td><td data-val="300">300</td><td class="focus-col" data-val="71.12">71.12</td></tr>
+                  <tr><th scope="row">AOPD</th><td data-val="1.06">1.06× (93.9h)</td><td data-val="280">280</td><td class="focus-col" data-val="51.65">51.65</td><td data-val="1.05">1.05× (160.0h)</td><td data-val="280">280</td><td class="focus-col" data-val="69.20">69.20</td><td data-val="1.01">1.01× (207.7h)</td><td data-val="280">280</td><td class="focus-col" data-val="71.86">71.86</td></tr>
+                  <tr><th scope="row">vOPD</th><td data-val="0.99">0.99× (87.5h)</td><td data-val="300">300</td><td class="focus-col" data-val="45.24">45.24</td><td data-val="1.05">1.05× (159.1h)</td><td data-val="280">280</td><td class="focus-col" data-val="69.72">69.72</td><td data-val="1.01">1.01× (207.5h)</td><td data-val="280">280</td><td class="focus-col" data-val="70.50">70.50</td></tr>
+                  <tr><th scope="row">Latent-MOPD</th><td data-val="1.04">1.04× (92.2h)</td><td data-val="280">280</td><td class="focus-col" data-val="52.38"><span class="val-second">52.38</span></td><td data-val="1.10">1.10× (166.9h)</td><td data-val="260">260</td><td class="focus-col" data-val="69.92"><span class="val-second">69.92</span></td><td data-val="1.06">1.06× (219.4h)</td><td data-val="260">260</td><td class="focus-col best-overall" data-val="72.47"><span class="val-best">72.47</span></td></tr>
+                  <tr><th scope="row">MOPD-Router</th><td data-val="1.29"><span class="val-collapse">1.29×</span> (114.5h)</td><td data-val="220">220</td><td class="focus-col" data-val="45.84">45.84</td><td data-val="1.94"><span class="val-collapse">1.94×</span> (295.9h)</td><td data-val="140">140</td><td class="focus-col" data-val="62.86">62.86</td><td data-val="1.71"><span class="val-collapse">1.71×</span> (352.1h)</td><td data-val="160">160</td><td class="focus-col" data-val="66.34">66.34</td></tr>
+                  <tr><th scope="row">TrustMOPD</th><td data-val="1.27"><span class="val-collapse">1.27×</span> (112.8h)</td><td data-val="220">220</td><td class="focus-col" data-val="50.25">50.25</td><td data-val="1.75"><span class="val-collapse">1.75×</span> (266.9h)</td><td data-val="160">160</td><td class="focus-col best-overall" data-val="70.93"><span class="val-best">70.93</span></td><td data-val="1.72"><span class="val-collapse">1.72×</span> (354.5h)</td><td data-val="160">160</td><td class="focus-col" data-val="68.91">68.91</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-caption-note">
+              <strong>Appendix Table S10.</strong> Each method is evaluated at the latest 20-step checkpoint completed within the training TPU-hour budget of OPD (Sampled) (using the 15-checkpoint evaluation protocol). At 4B and 9B, 6-teacher routing finishes only 140–160 steps within budget.
+            </p>
+          </div>
+
+          <!-- Dyn Panel 5 (Appendix C.1): Stage-Level TPU-Hours Breakdown -->
+          <div class="explorer-panel" id="dyn-stage" data-tab-panel="dynamics-tabs" hidden>
+            <figure class="paper-figure" style="border:0;box-shadow:none;padding:4px;">
+              <a class="figure-link" href="static/images/stage_tpu_hours.png" data-zoom data-title="Appendix Figure S1 · Stage-Level Training TPU-Hours Across All 6 Domains &amp; 3 Scales" data-pdf="static/pdfs/stage_tpu_hours.pdf" data-caption="Figure S1. Stage-level training cost breakdown in TPU-hours across rollout generation, policy/ref scoring, teacher forward passes, policy updates (including weight sync), and auxiliary overhead across all 6 domains and 3 scales (5,171.5 total training TPU-hours)." aria-label="Enlarge Figure S1">
+                <img src="static/images/stage_tpu_hours.png" width="6000" height="6444" loading="lazy" alt="Figure S1: 6x3 grid of stacked horizontal bar charts decomposing training TPU-hours into Rollout, Policy/ref scoring, Teacher forward, Policy update, and Other.">
+                <span class="zoom-hint" aria-hidden="true">Click to enlarge ↗</span>
+              </a>
+              <figcaption>
+                <span><strong>Appendix Figure S1.</strong> Stage-level decomposition of the 5,171.5 training TPU-hours across all 30 runs (paired with 7,743.9 evaluation TPU-hours = 12,915.4 total TPU-hours). Purple bars highlight the 6-teacher forward-pass expansion in MOPD-Router and TrustMOPD.</span>
+                <span class="fig-actions">
+                  <a href="static/images/stage_tpu_hours.png" target="_blank" rel="noopener">Full PNG ↗</a>
+                  <a href="static/pdfs/stage_tpu_hours.pdf" target="_blank" rel="noopener">Vector PDF ↗</a>
+                </span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 04: AGENTIC DIVERGENCE ==================== -->
+    <section class="section" id="agentic" aria-labelledby="agentic-title">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow">04 / Single-Turn Consistency vs. Multi-Turn Agentic Divergence</p>
+          <h2 id="agentic-title">Why Single-Turn Evaluations Miss Major Consolidation Failures</h2>
+          <p class="section-lead">
+            Decomposing step-300 scores into the 11 single-turn tasks and 3 multi-turn agentic environments exposes a striking regime split — and reconciles conflicting industrial observations on top-<i>K</i> vs. sampled-token MOPD.
+          </p>
+        </div>
+
+        <div class="spread-comparison" aria-label="Single-turn versus multi-turn method spread">
+          <div class="spread-card">
+            <div class="spread-info">
+              <h3>Single-Turn Benchmarks (ST-11)</h3>
+              <p>9 of 10 methods finish between <strong>66.40% and 66.66%</strong> across Math, Code, and Instruction Following (teacher reference: 66.79%).</p>
+            </div>
+            <div class="spread-metric">0.26 <small>pp</small></div>
+          </div>
+          <div class="spread-card agentic-spread">
+            <div class="spread-info">
+              <h3>Multi-Turn Agentic Tasks (Agent-3)</h3>
+              <p>3-scale means span from <strong>40.55%</strong> (MOPD-Router) and <strong>47.05%</strong> (vOPD) to <strong>56.65%</strong> (OPD Student Top-K) across ALFWorld, WebShop, and Search-QA.</p>
+            </div>
+            <div class="spread-metric">16.10 <small>pp</small></div>
+          </div>
+        </div>
+
+        <!-- Figure 3 -->
+        <figure class="paper-figure">
+          <a class="figure-link" href="static/images/domain_divergence_routing.png" data-zoom data-title="Figure 3 · Single-Turn Consistency vs. Multi-Turn Agentic Divergence &amp; Diagnostics" data-pdf="static/pdfs/domain_divergence_routing.pdf" data-caption="Figure 3. (a) Step-300 mean scores on 11 single-turn vs. 3 multi-turn agentic benchmarks across 2B, 4B, and 9B. (b) Diagnostics: 2B WebShop collapse (left), run-average teacher routing weights on ALFWorld (middle), and 9B TrustMOPD step-wise routing drift on ALFWorld (right)." aria-label="Enlarge Figure 3">
+            <img src="static/images/domain_divergence_routing.png" width="6400" height="3219" loading="lazy" alt="Figure 3: Top row compares flat single-turn curves with jagged multi-turn agentic curves across 2B, 4B, 9B. Bottom row shows 2B WebShop collapse to 0.00% for EOPD and vOPD, low matched specialist routing weight on ALFWorld for 9B MOPD-Router (27.2%) and 9B TrustMOPD (5.6%), and step-wise ALFWorld routing collapse from 47.3% to 3.5% while Search-QA rises to 69.3%.">
+            <span class="zoom-hint" aria-hidden="true">Click to enlarge ↗</span>
+          </a>
+          <figcaption>
+            <span><strong>Figure 3.</strong> <strong>(a)</strong> Flat single-turn consistency vs. sharp multi-turn agentic divergence at 2B, 4B, and 9B. <strong>(b)</strong> Trajectory collapse on 2B WebShop, mismatched specialist routing on ALFWorld, and step-wise routing drift in 9B TrustMOPD.</span>
+            <span class="fig-actions">
+              <a href="static/images/domain_divergence_routing.png" target="_blank" rel="noopener">Full PNG ↗</a>
+              <a href="static/pdfs/domain_divergence_routing.pdf" target="_blank" rel="noopener">Vector PDF ↗</a>
+            </span>
+          </figcaption>
+        </figure>
+
+        <!-- Five Diagnostic Failure Modes + Supplementary Curves -->
+        <div class="explorer-card" style="margin-top: 26px;">
+          <div class="explorer-toolbar">
+            <div class="tab-group" role="tablist" aria-label="Agentic failure diagnostics and supplementary trajectories" data-tab-group="agentic-tabs">
+              <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab-target="ag-modes">5 Mechanistic Failure Modes</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-target="ag-18panel">Fig. S4 · All 18 Domain Curves</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-target="ag-routing">Fig. S5 · Token-Level Routing Evolution</button>
+            </div>
+          </div>
+
+          <div class="explorer-panel" id="ag-modes" data-tab-panel="agentic-tabs">
+            <div class="failure-grid" style="margin-top: 4px;">
+              <article class="failure-card">
+                <span class="failure-tag">Matched-Teacher Failure 1</span>
+                <h4>Action-Format Collapse</h4>
+                <p>
+                  On 2B WebShop, <strong>EOPD</strong> reaches 84.52% at step 80 before collapsing to <strong>0.00%</strong> at step 300 (and <strong>vOPD</strong> drops 27.11% → 0.00%). Both preserve coherent <code>&lt;think&gt;</code> traces yet emit malformed commands like <code>&lt;action&gt;searchpatina...&lt;/action&gt;</code> omitting required <code>search[...]</code> brackets.
+                </p>
+              </article>
+
+              <article class="failure-card">
+                <span class="failure-tag">Matched-Teacher Failure 2</span>
+                <h4>Candidate-Support Mismatch</h4>
+                <p>
+                  Truncating distillation to teacher-only top-<i>K</i> causes 2B <strong>OPD (Teacher Top-K)</strong> to fall to <strong>12.25%</strong> on Search-QA (below the 13.74% pretrained base), whereas <strong>OPD (Student Top-K)</strong> reaches <strong>32.54%</strong> by keeping corrective gradients on student-visited tokens — reconciling Nemotron 3 Ultra vs. DeepSeek-V4 / Solar Open 2.
+                </p>
+              </article>
+
+              <article class="failure-card">
+                <span class="failure-tag">Matched-Teacher Failure 3</span>
+                <h4>Long-Horizon Extrapolation Drift</h4>
+                <p>
+                  Reference-anchored reward scaling (<span class="math"><i>λ</i><sub>Ex</sub> = 1.2</span>) in <strong>ExOPD</strong> leads 4B ALFWorld at 76.43%, yet drifts over 50-turn horizons at 9B — dropping to <strong>44.64%</strong> and trailing OPD (Sampled) by <strong>16.07 percentage points</strong>.
+                </p>
+              </article>
+
+              <article class="failure-card">
+                <span class="failure-tag routing">Label-Free Routing Failure 4</span>
+                <h4>Out-of-Domain Dilution (MOPD-Router)</h4>
+                <p>
+                  Teachers fine-tuned from the same <span class="math"><i>π</i><sub>ref</sub></span> share positively correlated shifts. Linear cosine normalization assigns only <strong>16.6%–27.2%</strong> mean weight to the matched ALFWorld specialist, diluting 60%–83% of supervision across mismatched teachers and causing 20–47 pp agentic drops.
+                </p>
+              </article>
+
+              <article class="failure-card">
+                <span class="failure-tag routing">Label-Free Routing Failure 5</span>
+                <h4>Offline-Calibration Drift (9B TrustMOPD)</h4>
+                <p>
+                  Displacement scales <span class="math"><i>μ<sub>i</sub></i></span> are frozen on verbose initial rollouts. As concise Search-QA updates contract 9B ALFWorld rollouts from <strong>308.0 → 12.8 tokens/turn</strong>, <span class="math"><i>γ</i> = 7</span> power normalization crushes matched ALFWorld weight from <strong>47.3% → 3.5%</strong> while Search-QA absorbs <strong>69.3%</strong> (ALFWorld falls to 26.25%).
+                </p>
+              </article>
+            </div>
+          </div>
+
+          <div class="explorer-panel" id="ag-18panel" data-tab-panel="agentic-tabs" hidden>
+            <figure class="paper-figure" style="border:0;box-shadow:none;padding:4px;">
+              <a class="figure-link" href="static/images/domain_curves_18panel.png" data-zoom data-title="Appendix Figure S4 · Complete 18-Panel Domain Learning Curves (6 Domains × 3 Scales)" data-pdf="static/pdfs/domain_curves_18panel.pdf" data-caption="Appendix Figure S4. Complete 15-checkpoint domain-level learning trajectories across all 6 domains (rows) and 3 Qwen3.5 sizes (columns). Top 3 rows (Math, Code, IF) progress smoothly in tight clusters; bottom 3 rows (ALFWorld, WebShop, Search-QA) exhibit oscillations and method-specific collapses." aria-label="Enlarge Appendix Figure S4">
+                <img src="static/images/domain_curves_18panel.png" width="6000" height="6625" loading="lazy" alt="Figure S4: 6x3 grid of domain learning trajectories across Math, Code, Instruction Following, ALFWorld, WebShop, and Search-QA for Qwen3.5-2B, 4B, and 9B.">
+                <span class="zoom-hint" aria-hidden="true">Click to enlarge ↗</span>
+              </a>
+              <figcaption>
+                <span><strong>Appendix Figure S4.</strong> Complete 18-panel domain learning curves across all 15 checkpoints: smooth, tightly clustered single-turn rows (top 3) vs. turbulent multi-turn agentic rows (bottom 3).</span>
+                <span class="fig-actions">
+                  <a href="static/images/domain_curves_18panel.png" target="_blank" rel="noopener">Full PNG ↗</a>
+                  <a href="static/pdfs/domain_curves_18panel.pdf" target="_blank" rel="noopener">Vector PDF ↗</a>
+                </span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="explorer-panel" id="ag-routing" data-tab-panel="agentic-tabs" hidden>
+            <figure class="paper-figure" style="border:0;box-shadow:none;padding:4px;">
+              <a class="figure-link" href="static/images/routing_evolution.png" data-zoom data-title="Appendix Figure S5 · Evolution of Token-Level Teacher Routing Weights" data-pdf="static/pdfs/routing_evolution.pdf" data-caption="Appendix Figure S5. Token-level teacher routing weights (%) across 50 domain updates for 9B MOPD-Router (top row: Math, ALFWorld, WebShop) and 2B/4B/9B TrustMOPD on ALFWorld (bottom row). Solid lines denote matched in-domain teachers." aria-label="Enlarge Appendix Figure S5">
+                <img src="static/images/routing_evolution.png" width="6400" height="2244" loading="lazy" alt="Figure S5: Six panels tracking token-level teacher routing weight evolution over 300 global steps for MOPD-Router and TrustMOPD.">
+                <span class="zoom-hint" aria-hidden="true">Click to enlarge ↗</span>
+              </a>
+              <figcaption>
+                <span><strong>Appendix Figure S5.</strong> Token-level teacher routing trajectories over 50 domain updates (solid = matched specialist; dashed = out-of-domain teachers).</span>
+                <span class="fig-actions">
+                  <a href="static/images/routing_evolution.png" target="_blank" rel="noopener">Full PNG ↗</a>
+                  <a href="static/pdfs/routing_evolution.pdf" target="_blank" rel="noopener">Vector PDF ↗</a>
+                </span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 05: UNIFIED PLATFORM & QUICK START ==================== -->
+    <section class="section tinted" id="platform" aria-labelledby="platform-title">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow">05 / Open-Source Testbed &amp; Specialist Zoo</p>
+          <h2 id="platform-title">Reproduce or Benchmark a New MOPD Objective in One Command</h2>
+          <p class="section-lead">
+            Lowering the barrier to realistic multi-teacher post-training research: we release our unified dual-backend codebase on <a href="https://github.com/aim-uofa/MOPD-Bench" target="_blank" rel="noopener noreferrer">GitHub (<code>aim-uofa/MOPD-Bench</code>)</a> together with all <strong>18 frozen GRPO specialist teachers</strong> (6 domains × 2B / 4B / 9B) on <a href="https://huggingface.co/mopdEvaluation" target="_blank" rel="noopener noreferrer">Hugging Face (<code>mopdEvaluation</code>)</a>.
+          </p>
+          <div class="publication-links" style="justify-content: flex-start; margin-top: 18px;">
+            <a class="button primary" href="https://github.com/aim-uofa/MOPD-Bench" target="_blank" rel="noopener noreferrer">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/></svg>
+              View Code on GitHub ↗
+            </a>
+            <a class="button accent-outline" href="https://huggingface.co/mopdEvaluation" target="_blank" rel="noopener noreferrer">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5c1 1.5 2.2 2.2 3.5 2.2s2.5-.7 3.5-2.2"/></svg>
+              Models &amp; Data on Hugging Face ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="platform-highlights">
+          <article class="plat-card">
+            <h3>18 Released GRPO Specialists</h3>
+            <p>
+              Pre-trained and verified specialist teachers for Math, Code, Instruction Following, ALFWorld, WebShop, and Search-QA across Qwen3.5-2B, 4B, and 9B — eliminating costly teacher-pool training for new MOPD studies.
+            </p>
+          </article>
+          <article class="plat-card">
+            <h3>Unified GPU &amp; Cloud TPU Runtime</h3>
+            <p>
+              Identical CLI across <strong>NVIDIA GPUs</strong> (PyTorch FSDP + vLLM + GPU FAISS) and <strong>Google Cloud TPUs</strong> <code>v4/v5e/v5p/v6e/v7x</code> single- &amp; multi-host (JAX / <code>torchax</code> + <code>vllm-tpu</code>), with automatic HF Safetensors checkpoint export.
+            </p>
+          </article>
+          <article class="plat-card">
+            <h3>SHA-256 Verified 14-Task Suite</h3>
+            <p>
+              Automated asset bootstrapper for all 6 training pools, 14 benchmark graders (Math-Verify, EvalPlus, LiveCodeBench, IFBench), WebShop Lucene catalog, and the 21M-passage Wikipedia E5/FAISS retrieval server.
+            </p>
+          </article>
+        </div>
+
+        <!-- Quick-Start CLI Switcher -->
+        <div class="code-explorer">
+          <div class="code-toolbar">
+            <div class="code-tabs" role="tablist" aria-label="Hardware backend quick start" data-tab-group="cli">
+              <button class="code-tab active" type="button" role="tab" aria-selected="true" data-tab-target="cli-gpu">NVIDIA GPU (FSDP + vLLM)</button>
+              <button class="code-tab" type="button" role="tab" aria-selected="false" data-tab-target="cli-tpu">Google Cloud TPU (v4–v7x)</button>
+            </div>
+            <button class="copy-code-btn" id="copy-cli-btn" type="button">Copy Commands</button>
+          </div>
+
+          <div id="cli-gpu" data-tab-panel="cli">
+<pre><code><span class="c-comment"># 1. Clone repository &amp; provision isolated GPU environment with all 14 benchmark graders</span>
+git clone https://github.com/aim-uofa/MOPD-Bench.git &amp;&amp; cd MOPD-Bench
+bash scripts/setup_env_gpu.sh &amp;&amp; bash scripts/setup_env_gpu.sh --check
+
+<span class="c-comment"># 2. Prepare SHA-256 verified datasets, Qwen3.5 base model &amp; 6 GRPO teachers from Hugging Face</span>
+bash scripts/prepare_assets.sh --groups data --finalize
+bash scripts/download_models.sh --size 2b --teacher-org mopdEvaluation
+
+<span class="c-comment"># 3. Launch 6-domain cyclic MOPD consolidation (any of the 10 methods &amp; 3 sizes)</span>
+GPU_ID=0,1,2,3,4,5,6,7 bash scripts/train_gpu.sh \
+  --size 2b --method vanilla_opd_sampled_token \
+  --steps 300 --save-every 20 --batch-size 32 --lr 1e-6 \
+  --run-name mopd_gpu_2b_vanilla
+
+<span class="c-comment"># 4. Run multi-seed 14-benchmark evaluation (32 seeds comp-math, 4 seeds elsewhere, T=0.4)</span>
+GPU_ID=0,1,2,3,4,5,6,7 bash scripts/eval_gpu.sh \
+  --model ../checkpoints/mopd_gpu_2b_vanilla/global_step_300 \
+  --benchmarks all --num-seeds 4 --comp-math-seeds 32 \
+  --run-name eval_2b_vanilla_step300</code></pre>
+          </div>
+
+          <div id="cli-tpu" data-tab-panel="cli" hidden>
+<pre><code><span class="c-comment"># 1. Clone repository &amp; provision Cloud TPU VM environment (or dispatch via gcloud --worker=all)</span>
+git clone https://github.com/aim-uofa/MOPD-Bench.git &amp;&amp; cd MOPD-Bench
+bash scripts/setup_env_tpu.sh &amp;&amp; bash scripts/setup_env_tpu.sh --check
+
+<span class="c-comment"># 2. Prepare SHA-256 verified datasets, Qwen3.5 base model &amp; 6 GRPO teachers from Hugging Face</span>
+bash scripts/prepare_assets.sh --groups data --finalize
+bash scripts/download_models.sh --size 2b --teacher-org mopdEvaluation
+
+<span class="c-comment"># 3. Launch 6-domain cyclic MOPD consolidation on TPU (identical CLI to GPU)</span>
+bash scripts/train_tpu.sh \
+  --size 2b --method vanilla_opd_sampled_token \
+  --steps 300 --save-every 20 --batch-size 32 --lr 1e-6 \
+  --run-name mopd_tpu_2b_vanilla
+
+<span class="c-comment"># 4. Run multi-seed 14-benchmark evaluation with automatic sharding &amp; Host-0 aggregation</span>
+bash scripts/eval_tpu.sh \
+  --model ../checkpoints/mopd_tpu_2b_vanilla/global_step_300 \
+  --benchmarks all --num-seeds 4 --comp-math-seeds 32 \
+  --run-name eval_tpu_2b_vanilla_step300</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 06: CITATION ==================== -->
+    <section class="section" id="citation" aria-labelledby="citation-title" style="border-bottom: 0;">
+      <div class="container narrow">
+        <div class="citation-card">
+          <div class="citation-top">
+            <h2 id="citation-title">Citation (BibTeX)</h2>
+            <button class="button" id="copy-bibtex" type="button" aria-label="Copy BibTeX placeholder">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <pre><code id="bibtex-code">% Coming soon</code></pre>
+          <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-title">MOPD-Bench · Zhejiang University &amp; Ant Group · 2026</p>
+      <p>
+        <a href="https://aim-uofa.github.io/MOPD-Bench">Project Page</a>
+        <span aria-hidden="true"> · </span>
+        <a href="https://github.com/aim-uofa/MOPD-Bench" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <span aria-hidden="true"> · </span>
+        <a href="https://huggingface.co/mopdEvaluation" target="_blank" rel="noopener noreferrer">Hugging Face (Models &amp; Data)</a>
+        <span aria-hidden="true"> · </span>
+        <span>arXiv (Coming Soon)</span>
+      </p>
+      <p>
+        Layout inspired by <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener noreferrer">Academic Project Page Template</a> and <a href="https://nerfies.github.io/" target="_blank" rel="noopener noreferrer">Nerfies</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0</a>.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==================== HIGH-RES FIGURE LIGHTBOX ==================== -->
+  <dialog class="figure-dialog" id="figure-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-caption">
+    <div class="dialog-bar">
+      <h3 id="dialog-title">Paper Figure</h3>
+      <div class="dialog-links">
+        <a id="dialog-open-png" href="#" target="_blank" rel="noopener">Open Full PNG ↗</a>
+        <a id="dialog-open-pdf" href="#" target="_blank" rel="noopener" hidden>Vector PDF ↗</a>
+        <button class="dialog-close" type="button" autofocus aria-label="Close enlarged figure">Close ×</button>
+      </div>
+    </div>
+    <div class="dialog-body">
+      <img id="dialog-img" alt="">
+    </div>
+    <p class="dialog-caption" id="dialog-caption"></p>
+  </dialog>
+</body>
+</html>
