@@ -3,9 +3,9 @@
 Static academic project page for **Benchmarking Multi-Teacher On-Policy Distillation for Practical Capability Consolidation**.
 
 - Project page: https://aim-uofa.github.io/MOPD-Bench
+- Paper (arXiv): https://arxiv.org/abs/2612.36522
 - Code: https://github.com/aim-uofa/MOPD-Bench
 - Hugging Face (Models & Data): https://huggingface.co/mopdEvaluation
-- arXiv: Coming soon
 
 ## Local Preview
 

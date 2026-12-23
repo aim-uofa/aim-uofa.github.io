@@ -133,8 +133,8 @@ copyBibBtn?.addEventListener('click', async () => {
   if (label) label.textContent = ok ? 'Copied!' : 'Copy';
   if (copyStatus) {
     copyStatus.textContent = ok
-      ? 'Placeholder note copied — BibTeX entry will be updated upon arXiv release.'
-      : 'BibTeX entry coming soon upon arXiv release.';
+      ? 'BibTeX copied to clipboard.'
+      : 'Please select the citation below to copy it, or download citation.bib.';
   }
   bibTimer = setTimeout(() => {
     if (label) label.textContent = 'Copy';

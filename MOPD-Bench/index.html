@@ -40,7 +40,10 @@
   <meta name="citation_author" content="Chen, Hao">
   <meta name="citation_author" content="Chen, Jingdong">
   <meta name="citation_author" content="Shen, Chunhua">
-  <meta name="citation_publication_date" content="2026/12">
+  <meta name="citation_publication_date" content="2026/12/22">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.36522">
+  <meta name="citation_arxiv_id" content="2612.36522">
+  <meta property="article:published_time" content="2026-12-22">
 
   <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
   <link rel="preload" href="static/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
@@ -67,8 +70,10 @@
       {"@type": "Person", "name": "Jingdong Chen"},
       {"@type": "Person", "name": "Chunhua Shen", "url": "https://cshen.github.io/"}
     ],
-    "datePublished": "2026-12",
+    "datePublished": "2026-12-22",
     "url": "https://aim-uofa.github.io/MOPD-Bench/",
+    "sameAs": "https://arxiv.org/abs/2612.36522",
+    "identifier": "arXiv:2612.36522",
     "codeRepository": "https://github.com/aim-uofa/MOPD-Bench",
     "image": "https://aim-uofa.github.io/MOPD-Bench/static/images/overview.png",
     "isAccessibleForFree": true
@@ -130,7 +135,15 @@
         <p class="author-notes"><sup>*</sup> Equal contribution &nbsp;·&nbsp; December 2026</p>
 
         <div class="publication-links" aria-label="Project resources">
-          <a class="button primary" href="https://github.com/aim-uofa/MOPD-Bench" target="_blank" rel="noopener noreferrer">
+          <a class="button primary" href="https://arxiv.org/pdf/2612.36522" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg>
+            Paper (PDF)
+          </a>
+          <a class="button" href="https://arxiv.org/abs/2612.36522" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 4 10 16M17 4 7 20"/></svg>
+            arXiv
+          </a>
+          <a class="button" href="https://github.com/aim-uofa/MOPD-Bench" target="_blank" rel="noopener noreferrer">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/></svg>
             Code (GitHub)
           </a>
@@ -138,10 +151,6 @@
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5c1 1.5 2.2 2.2 3.5 2.2s2.5-.7 3.5-2.2"/></svg>
             Hugging Face (18 Teachers &amp; Data)
           </a>
-          <span class="button coming-soon" role="status" aria-label="arXiv preprint coming soon">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg>
-            arXiv <span class="soon-tag">Coming Soon</span>
-          </span>
           <a class="button" href="#results">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>
             Interactive Results
@@ -1179,12 +1188,23 @@ bash scripts/eval_tpu.sh \
         <div class="citation-card">
           <div class="citation-top">
             <h2 id="citation-title">Citation (BibTeX)</h2>
-            <button class="button" id="copy-bibtex" type="button" aria-label="Copy BibTeX placeholder">
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              <span>Copy</span>
-            </button>
+            <div class="citation-actions">
+              <a class="download-bib" href="citation.bib" download>Download .bib</a>
+              <button class="button" id="copy-bibtex" type="button" aria-label="Copy BibTeX citation">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Copy</span>
+              </button>
+            </div>
           </div>
-          <pre><code id="bibtex-code">% Coming soon</code></pre>
+          <pre><code id="bibtex-code">@misc{zhong2026benchmarkingmultiteacheronpolicydistillation,
+      title={Benchmarking Multi-Teacher On-Policy Distillation for Practical Capability Consolidation}, 
+      author={Linhao Zhong and Huanyi Zheng and Liyang Li and Xuehao Wang and Duochao Shi and Haokai Zhang and Jiuhe Shu and Xiaoman Li and Hao Chen and Jingdong Chen and Chunhua Shen},
+      year={2026},
+      eprint={2612.36522},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2612.36522}, 
+}</code></pre>
           <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
         </div>
       </div>
@@ -1198,11 +1218,11 @@ bash scripts/eval_tpu.sh \
       <p>
         <a href="https://aim-uofa.github.io/MOPD-Bench">Project Page</a>
         <span aria-hidden="true"> · </span>
+        <a href="https://arxiv.org/abs/2612.36522" target="_blank" rel="noopener noreferrer">arXiv</a>
+        <span aria-hidden="true"> · </span>
         <a href="https://github.com/aim-uofa/MOPD-Bench" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
         <span aria-hidden="true"> · </span>
         <a href="https://huggingface.co/mopdEvaluation" target="_blank" rel="noopener noreferrer">Hugging Face (Models &amp; Data)</a>
-        <span aria-hidden="true"> · </span>
-        <span>arXiv (Coming Soon)</span>
       </p>
       <p>
         Layout inspired by <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener noreferrer">Academic Project Page Template</a> and <a href="https://nerfies.github.io/" target="_blank" rel="noopener noreferrer">Nerfies</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0</a>.

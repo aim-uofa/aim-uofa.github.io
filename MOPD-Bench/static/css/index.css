@@ -1599,15 +1599,28 @@ code, pre {
   font-size: 24px;
 }
 
+.citation-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.download-bib {
+  font-size: 13.2px;
+  font-weight: 600;
+}
+
 .citation-card pre {
   padding: 18px 20px;
   background: var(--alabaster);
   border: 1px solid var(--line);
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 12.8px;
   line-height: 1.75;
   color: var(--ink-soft);
   overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
 }
 
 .copy-status {
